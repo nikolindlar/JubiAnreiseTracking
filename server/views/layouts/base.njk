@@ -1,0 +1,17 @@
+{#- Base layout. No literal UI text in templates: everything goes through t(). -#}
+<!doctype html>
+<html lang="{{ locale }}" data-bs-theme="{% block theme %}light{% endblock %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('common.appName') }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/vendor/bootstrap/css/bootstrap.min.css">
+  {% block head %}{% endblock %}
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body class="{% block bodyClass %}{% endblock %}">
+  {% block body %}{% endblock %}
+  <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "intro": "Neuimplementierung mit NestJS – Grundgerüst (Phase 0).",
+  "todayLabel": "Heute",
+  "timeZone": "Zeitzone: {{zone}}",
+  "chart": {
+    "title": "Beispieldiagramm",
+    "series": "Beispielwerte",
+    "xAxis": "Stunde",
+    "yAxis": "Leistung (kW)"
+  }
+}

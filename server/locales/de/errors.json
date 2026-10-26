@@ -1,0 +1,48 @@
+{
+  "statusLabel": "Fehler {{status}}",
+  "backHome": "Zur Startseite",
+  "badRequest": {
+    "title": "Ungültige Anfrage",
+    "message": "Die Anfrage konnte nicht verarbeitet werden."
+  },
+  "validationFailed": {
+    "title": "Ungültige Eingabe",
+    "message": "Bitte die markierten Angaben prüfen."
+  },
+  "unauthorized": {
+    "title": "Anmeldung erforderlich",
+    "message": "Bitte zuerst anmelden."
+  },
+  "forbidden": {
+    "title": "Keine Berechtigung",
+    "message": "Für diese Seite fehlt die Berechtigung."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "message": "Diese Seite gibt es nicht."
+  },
+  "methodNotAllowed": {
+    "title": "Nicht erlaubt",
+    "message": "Diese Aktion ist hier nicht möglich."
+  },
+  "gone": {
+    "title": "Abgelaufen",
+    "message": "Die Aktion ist nicht mehr möglich."
+  },
+  "payloadTooLarge": {
+    "title": "Zu groß",
+    "message": "Die Datei oder Anfrage ist zu groß."
+  },
+  "unsupportedMediaType": {
+    "title": "Falsches Format",
+    "message": "Dieses Format wird nicht unterstützt."
+  },
+  "tooManyRequests": {
+    "title": "Zu viele Versuche",
+    "message": "Bitte kurz warten und es dann erneut versuchen."
+  },
+  "internal": {
+    "title": "Interner Fehler",
+    "message": "Etwas ist schiefgelaufen. Bitte später erneut versuchen."
+  }
+}

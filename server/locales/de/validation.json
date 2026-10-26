@@ -1,0 +1,24 @@
+{
+  "invalid": "Ungültiger Wert.",
+  "invalidType": "Ungültiger oder fehlender Wert.",
+  "invalidValue": "Ungültiger Wert.",
+  "invalidUnion": "Ungültiger Wert.",
+  "invalidFormat": "Ungültiges Format.",
+  "invalidDate": "Ungültiges Datum (erwartet: JJJJ-MM-TT).",
+  "invalidYearMonth": "Ungültiger Monat (erwartet: JJJJ-MM).",
+  "invalidNumber": "Bitte eine Zahl eingeben.",
+  "notMultipleOf": "Ungültiger Schritt.",
+  "unrecognizedKeys": "Unbekannte Felder: {{keys}}.",
+  "tooSmall": {
+    "string": "Mindestens {{minimum}} Zeichen.",
+    "number": "Muss mindestens {{minimum}} sein.",
+    "array": "Mindestens {{minimum}} Einträge.",
+    "default": "Wert ist zu klein."
+  },
+  "tooBig": {
+    "string": "Höchstens {{maximum}} Zeichen.",
+    "number": "Darf höchstens {{maximum}} sein.",
+    "array": "Höchstens {{maximum}} Einträge.",
+    "default": "Wert ist zu groß."
+  }
+}

@@ -4,7 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Flask app (served by waitress, deployed on a Raspberry Pi) that tracks employee commute CO₂ via tablets at the entrances, and shows reception dashboards for commute, catering (vegetarian vs. mixed diet, from an imported Excel meal plan), and a Fronius PV system. All UI text, routes, comments, and the README are in **German**; keep new code and text in German to match.
+Flask app (served by waitress, deployed on a Raspberry Pi) that tracks employee commute CO₂ via tablets at the entrances, and shows reception dashboards for commute, catering (vegetarian vs. mixed diet, from an imported Excel meal plan), and a Fronius PV system. All UI text, routes, comments, and the README are in **German**; keep changes to the Flask app in German to match.
+
+**A NestJS reimplementation is in progress in `server/`** (plan: `docs/reimplementation-nestjs.md`). There the rules are different: code is in English, UI text only through i18n (`server/locales/de`), Zod schemas for every request and response, Temporal instead of `Date`. See `server/README.md` for commands and conventions. Node 26, TypeScript 6 (pinned `~6.0`), **pnpm** (not npm).
+
+```bash
+cd server
+pnpm test                                   # Vitest; single test: pnpm vitest run test/app.spec.ts -t "CSP"
+pnpm lint && pnpm typecheck
+pnpm dev                                    # nest start --watch → http://localhost:8080
+pnpm build                                  # nest build; production: pnpm start:prod
+```
 
 ## Commands
 

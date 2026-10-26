@@ -1,0 +1,6 @@
+/* Additions to Bootstrap. No inline styles in templates: the CSP only allows this file and Bootstrap. */
+
+.chart {
+  width: 100%;
+  min-height: 240px;
+}

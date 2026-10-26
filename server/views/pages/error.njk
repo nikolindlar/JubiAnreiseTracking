@@ -1,0 +1,19 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ error.title }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="container py-5">
+  <p class="text-body-secondary mb-1">{{ t('errors.statusLabel', { status: error.statusCode }) }}</p>
+  <h1 class="h3">{{ error.title }}</h1>
+  <p>{{ error.message }}</p>
+  {% if error.issues %}
+    <ul>
+      {% for issue in error.issues %}
+        <li>{% if issue.path %}<code>{{ issue.path }}</code>: {% endif %}{{ issue.message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <a class="btn btn-primary" href="/">{{ t('errors.backHome') }}</a>
+</main>
+{% endblock %}
