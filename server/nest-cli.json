@@ -6,6 +6,8 @@
   "compilerOptions": {
     "builder": "tsc",
     "tsConfigPath": "tsconfig.build.json",
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "assets": ["database/migrations/**/*.sql"],
+    "watchAssets": true
   }
 }
