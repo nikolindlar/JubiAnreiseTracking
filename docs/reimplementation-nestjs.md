@@ -1,6 +1,6 @@
 # Reimplementation plan: NestJS 12 + Fastify
 
-Goal: replace the Flask app with a NestJS 12 app on Fastify. Pages stay server-rendered, the UI moves to Bootstrap 5, charts move to uPlot, and the two shared passwords become user accounts with roles. Functionality, the data model and **the privacy guarantees stay the same**. The existing SQLite database is taken over in place.
+Goal: replace the Flask app with a NestJS 12 app on Fastify. Pages stay server-rendered, the UI moves to Bootstrap 6 (alpha), charts move to uPlot, and the two shared passwords become user accounts with roles. Functionality, the data model and **the privacy guarantees stay the same**. The existing SQLite database is taken over in place.
 
 ## 0. Ground rules
 
@@ -18,7 +18,7 @@ Versions checked on npm and locally (2026-10-10):
 | `nunjucks` | 3.2.4 |
 | `zod` | 4.6.5 |
 | `i18next` | 26.4.3 |
-| `bootstrap` | 5.3.8 |
+| `bootstrap` | 6.0.0-alpha.1 |
 | `uplot` | 1.6.32 |
 | `better-sqlite3` | 12.0.2 |
 | `drizzle-orm` | 0.45.4 |
@@ -61,7 +61,7 @@ Nest 12 ships Standard Schema support in `@nestjs/common`: `StandardSchemaValida
 | Templates | `@fastify/view` + **Nunjucks**, `@Render()` | Nunjucks is Jinja-compatible, so the existing templates port almost 1:1 |
 | i18n | `i18next` (+ `i18next-fs-backend`) wrapped in an own `I18nModule` | See §4. `nestjs-i18n` is skipped because it depends on `class-validator` |
 | Validation | `zod` 4 + Nest `StandardSchemaValidationPipe` / `StandardSchemaSerializerInterceptor` | See §5 |
-| CSS | Bootstrap 5.3 (prebuilt CSS + bundle JS), small `app.css` | No SCSS build. `data-bs-theme="dark"` on the reception screens |
+| CSS | Bootstrap 6 (alpha; prebuilt CSS + bundle JS), small `app.css` | No SCSS build. `data-bs-theme="dark"` on the reception screens |
 | Charts | uPlot | See §8 |
 | Static assets | `@fastify/static` serves `/static` and **vendored** `bootstrap`/`uplot` from `node_modules` | No CDN: tablets and the reception screen may have no internet |
 | DB | SQLite via `better-sqlite3` + **Drizzle ORM** (TS schema, SQL migrations) | Synchronous and fast. Native module, built on the server if no prebuild fits |
@@ -195,9 +195,9 @@ Today the server already writes each booking to SQLite **before** answering. Onl
 
 ---
 
-## 8. UI: Bootstrap 5 + uPlot
+## 8. UI: Bootstrap 6 (alpha) + uPlot
 
-Base layout: Bootstrap 5.3. Admin pages have a navbar. Reception and kiosk pages are full-screen.
+Base layout: Bootstrap 6 (alpha). Admin pages have a navbar. Reception and kiosk pages are full-screen.
 
 | Page | Bootstrap | uPlot |
 |---|---|---|
@@ -319,3 +319,4 @@ Phases 3–7 depend on 0–2 but can otherwise run in parallel.
 - **Target server:** any systemd-based Linux host on the same LAN as the tablets, with Node 26 and build tools. A Raspberry Pi is optional. `pnpm install --frozen-lockfile` compiles the native modules (`better-sqlite3`, `@node-rs/argon2`) there if no prebuild fits. They must be listed under `allowBuilds` in `pnpm-workspace.yaml`, otherwise pnpm skips their build scripts. The server needs a fixed IP and correct time (NTP), because the server date decides the booking day.
 - **Later upgrade to TypeScript 7:** keep it as a separate step after cutover. It mainly affects the build tooling (Nest CLI / SWC / Vitest), not the code.
 - **Tablet outbox:** it is the one place where a single booking is briefly linked to a person outside the server. It must stay small, short-lived and documented.
+- **Bootstrap 6 is a pre-release (`6.0.0-alpha.1`):** class names and markup may still change before a stable release. Pin the exact version (no `^`), re-check the diff on every bump, and revisit this choice before cutover (phase 9) if 6 has not reached a stable release by then.

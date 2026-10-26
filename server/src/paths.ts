@@ -11,8 +11,9 @@ const require = createRequire(import.meta.url);
 
 /** Vendored frontend libraries, served from node_modules (no CDN, the LAN may be offline). */
 export const VENDOR_DIRS = {
-  // bootstrap/dist/js/bootstrap.js → bootstrap/dist
-  bootstrap: resolve(dirname(require.resolve('bootstrap')), '..'),
+  // bootstrap/dist/css/bootstrap.min.css → bootstrap/dist (an explicitly exported subpath, unlike the
+  // package's main entry, whose own directory depth changed between bootstrap 5 and 6)
+  bootstrap: dirname(dirname(require.resolve('bootstrap/dist/css/bootstrap.min.css'))),
   // uplot/dist/uPlot.cjs.js → uplot/dist
   uplot: dirname(require.resolve('uplot')),
 } as const;

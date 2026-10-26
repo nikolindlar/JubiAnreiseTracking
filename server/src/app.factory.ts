@@ -4,6 +4,8 @@ import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fa
 import nunjucks from 'nunjucks';
 
 import { AppModule } from './app.module.js';
+import { registerAuthPlugins } from './auth/auth.fastify.js';
+import { SqliteSessionStore } from './auth/session-store.js';
 import { APP_CONFIG, type AppConfig } from './config/app-config.js';
 import { registerI18nHooks } from './i18n/i18n.fastify.js';
 import { I18nService } from './i18n/i18n.service.js';
@@ -23,6 +25,7 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
 
   // Before the view engine, see registerI18nHooks
   registerI18nHooks(app.getHttpAdapter().getInstance(), app.get(I18nService));
+  await registerAuthPlugins(app.getHttpAdapter().getInstance(), config, app.get(SqliteSessionStore));
 
   await app.register(helmet, {
     contentSecurityPolicy: {

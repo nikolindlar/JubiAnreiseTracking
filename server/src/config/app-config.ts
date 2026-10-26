@@ -1,3 +1,7 @@
+import { randomBytes } from 'node:crypto';
+import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
 import { z } from 'zod';
 
 function isTimeZone(value: string): boolean {
@@ -15,6 +19,9 @@ const envSchema = z.object({
   ANREISE_PORT: z.coerce.number().int().min(1).max(65535).default(8080),
   ANREISE_TIMEZONE: z.string().refine(isTimeZone, 'Unknown IANA time zone').default('Europe/Berlin'),
   ANREISE_DB: z.string().min(1).default('anreise.sqlite3'),
+  ANREISE_SESSION_SECRET: z.string().min(32).optional(),
+  ANREISE_ADMIN_USERNAME: z.string().min(1).default('admin'),
+  ANREISE_ADMIN_PASSWORD: z.string().default(''),
 });
 
 export interface AppConfig {
@@ -25,9 +32,44 @@ export interface AppConfig {
   readonly timeZone: string;
   /** SQLite file path, or ":memory:"; relative paths resolve against the current working directory. */
   readonly dbPath: string;
+  /** Signs session cookies; at least 32 characters. */
+  readonly sessionSecret: string;
+  readonly adminUsername: string;
+  /** Empty = do not bootstrap an admin user on first start (e.g. it was already created via the CLI). */
+  readonly adminPassword: string;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
+
+/**
+ * A session secret next to the database, so tablets stay logged in across a
+ * server restart (anreise/app.py's load_or_create_secret). Not used for
+ * ":memory:", which has no "next to" to put a file.
+ */
+function loadOrCreateSecret(dbPath: string): string {
+  if (dbPath === ':memory:') {
+    return randomBytes(32).toString('hex');
+  }
+  const path = resolve(dirname(resolve(dbPath)), 'secret_key');
+  try {
+    const key = readFileSync(path, 'utf8').trim();
+    if (key) {
+      return key;
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw error;
+    }
+  }
+  const key = randomBytes(32).toString('hex');
+  writeFileSync(path, key, 'utf8');
+  try {
+    chmodSync(path, 0o600);
+  } catch {
+    // Not supported on all platforms (e.g. Windows); best effort only
+  }
+  return key;
+}
 
 export function loadConfig(env: Record<string, string | undefined>): AppConfig {
   const result = envSchema.safeParse(env);
@@ -41,5 +83,8 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     port: values.ANREISE_PORT,
     timeZone: values.ANREISE_TIMEZONE,
     dbPath: values.ANREISE_DB,
+    sessionSecret: values.ANREISE_SESSION_SECRET ?? loadOrCreateSecret(values.ANREISE_DB),
+    adminUsername: values.ANREISE_ADMIN_USERNAME,
+    adminPassword: values.ANREISE_ADMIN_PASSWORD,
   };
 }

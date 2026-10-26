@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AuthModule } from './auth/auth.module.js';
 import { CommonModule } from './common/common.module.js';
 import { validationProviders } from './common/validation/validation.providers.js';
 import { ConfigModule } from './config/config.module.js';
@@ -9,7 +10,7 @@ import { I18nModule } from './i18n/i18n.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 
 @Module({
-  imports: [ConfigModule, CommonModule, DatabaseModule, SettingsModule, I18nModule],
+  imports: [ConfigModule, CommonModule, DatabaseModule, SettingsModule, I18nModule, AuthModule],
   controllers: [HomeController],
   providers: [...validationProviders],
 })

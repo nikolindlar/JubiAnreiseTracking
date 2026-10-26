@@ -16,5 +16,7 @@ export default defineConfig({
   test: {
     include: ['test/**/*.spec.ts'],
     environment: 'node',
+    // Fixed so tests never fall back to reading/writing a secret_key file next to a database
+    env: { ANREISE_SESSION_SECRET: 'test-only-session-secret-0123456789-abcdefghijklmnopqrstuvwxyz' },
   },
 });

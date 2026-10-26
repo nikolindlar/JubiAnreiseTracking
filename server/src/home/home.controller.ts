@@ -1,6 +1,7 @@
 ﻿import { Controller, Get, Render } from '@nestjs/common';
 import { z } from 'zod';
 
+import { Public } from '../auth/public.decorator.js';
 import { ClockService } from '../common/clock/clock.service.js';
 import { ResponseSchema } from '../common/validation/response-schema.decorator.js';
 import { plainDate } from '../common/validation/schemas.js';
@@ -29,6 +30,7 @@ export class HomeController {
   constructor(private readonly clock: ClockService) {}
 
   @Get('/')
+  @Public()
   @Render('pages/home')
   @ResponseSchema(homeViewModel)
   home(): HomeViewModel {
@@ -47,6 +49,7 @@ export class HomeController {
   }
 
   @Get('/api/health')
+  @Public()
   @ResponseSchema(healthResponse)
   health(): HealthResponse {
     return { status: 'ok', today: this.clock.today() };

@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 0 (scaffold).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 2 (auth & roles).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -16,6 +16,7 @@ pnpm test            # Vitest
 pnpm vitest run test/validation.spec.ts -t "route params"   # single file / test
 pnpm lint && pnpm typecheck
 pnpm format
+pnpm user:create -- <username> <password> <role>[,<role>...]   # admin | housekeeping | kiosk
 ```
 
 Build, run and watch go through the Nest CLI (`nest-cli.json`, tsc builder with `tsconfig.build.json`).
@@ -23,7 +24,11 @@ In `pnpm dev`, changes in `src/` recompile and restart, and templates in `views/
 (no cache outside production). Changes in `locales/` are loaded at startup, so they need a restart.
 
 Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_HOST`, `ANREISE_PORT`,
-`ANREISE_TIMEZONE`, `NODE_ENV`.
+`ANREISE_TIMEZONE`, `ANREISE_DB`, `NODE_ENV`, `ANREISE_SESSION_SECRET` (otherwise a `secret_key` file is
+created next to the database, same as the Flask app), `ANREISE_ADMIN_USERNAME` (default `admin`) and
+`ANREISE_ADMIN_PASSWORD`, which together create the first admin user on an empty database. Once at least
+one user exists, further accounts (including one per tablet, role `kiosk`) are created with
+`pnpm user:create` or the admin Users page (phase 5).
 
 ## Conventions
 
@@ -43,3 +48,9 @@ Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_H
   allows no inline scripts or styles, so page scripts live in `public/js/` and data is passed as
   `<script type="application/json">` via `json()`.
 - **No access logs** (privacy): Fastify's request logger stays off.
+- **Auth.** Every route needs either `@Public()` or `@RequirePermissions(...Permission)`
+  (`src/auth/role.ts`); a route with neither is denied, so a forgotten decorator fails closed.
+  `@RequirePermissions()` with no arguments means "any logged-in role" (e.g. `/logout`). Roles
+  (`admin`, `housekeeping`, `kiosk`) map to permissions; controllers check permissions, never roles.
+  Sessions are server-side (`sessions` table, see `src/auth/session-store.ts`), so they survive a
+  restart and can be revoked. POST/DELETE routes that aren't `@Public()` also need `@UseGuards(CsrfGuard)`.

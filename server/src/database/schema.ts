@@ -64,6 +64,52 @@ export const mealImports = sqliteTable('meal_imports', {
   correctedAt: text('corrected_at').notNull().default(''),
 });
 
+export const users = sqliteTable('users', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  username: text('username').notNull().unique(),
+  displayName: text('display_name').notNull().default(''),
+  passwordHash: text('password_hash').notNull(),
+  active: integer('active').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+  lastLoginAt: text('last_login_at').notNull().default(''),
+});
+
+export const userRoles = sqliteTable(
+  'user_roles',
+  {
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id),
+    role: text('role').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.role] })],
+);
+
+export const sessions = sqliteTable('sessions', {
+  /** SHA-256 of the session id; the raw id is never stored. */
+  idHash: text('id_hash').primaryKey(),
+  userId: integer('user_id').references(() => users.id),
+  /** Serialized session data (express-session shape). */
+  data: text('data').notNull(),
+  expiresAt: text('expires_at').notNull(),
+  createdAt: text('created_at').notNull(),
+  deviceLabel: text('device_label').notNull().default(''),
+});
+
+export const auditLog = sqliteTable('audit_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  at: text('at').notNull(),
+  userId: integer('user_id').references(() => users.id),
+  action: text('action').notNull(),
+  details: text('details').notNull().default(''),
+});
+
+/** Booking idempotency only: a random client-chosen id and the day, nothing else. */
+export const arrivalReceipts = sqliteTable('arrival_receipts', {
+  id: text('id').primaryKey(),
+  day: text('day').notNull(),
+});
+
 export const dailyTotals = sqliteTable(
   'daily_totals',
   {

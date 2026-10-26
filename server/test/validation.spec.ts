@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
+import { Public } from '../src/auth/public.decorator.js';
 import { ResponseSchema } from '../src/common/validation/response-schema.decorator.js';
 import { decimalInput, idParam, plainDate } from '../src/common/validation/schemas.js';
 import { createTestApp, type TestApp } from './helpers/test-app.js';
@@ -22,6 +23,7 @@ const listQuery = z.strictObject({ limit: z.coerce.number().int().max(50).defaul
 @Controller('api/test')
 class ValidationTestController {
   @Post('bookings')
+  @Public()
   @ResponseSchema(bookingResponse)
   create(@Body({ schema: bookingBody }) body: z.output<typeof bookingBody>) {
     // body.day is a Temporal.PlainDate here, decoded by the pipe
@@ -29,18 +31,21 @@ class ValidationTestController {
   }
 
   @Get('items/:id')
+  @Public()
   @ResponseSchema(z.strictObject({ id: z.number() }))
   item(@Param('id', { schema: idParam }) id: number) {
     return { id };
   }
 
   @Get('items')
+  @Public()
   @ResponseSchema(z.strictObject({ limit: z.number() }))
   list(@Query({ schema: listQuery }) query: z.output<typeof listQuery>) {
     return query;
   }
 
   @Get('leak')
+  @Public()
   @ResponseSchema(z.strictObject({ visible: z.string() }))
   leak() {
     return { visible: 'yes', employeeId: 7 };

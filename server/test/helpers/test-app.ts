@@ -24,10 +24,10 @@ export interface TestApp {
  * seeded database, isolated per test.
  */
 export async function createTestApp(
-  options: { controllers?: Type[]; clock?: FixedClock } = {},
+  options: { controllers?: Type[]; clock?: FixedClock; database?: DatabaseService } = {},
 ): Promise<TestApp> {
   const clock = options.clock ?? FixedClock.at('2026-10-01T10:00');
-  const database = new DatabaseService(':memory:');
+  const database = options.database ?? new DatabaseService(':memory:');
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
     controllers: options.controllers ?? [],

@@ -1,0 +1,25 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('auth.login.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="container py-5" style="max-width: 24rem;">
+  <h1 class="h3 mb-3">{{ t('auth.login.title') }}</h1>
+  {% if invalidCredentials %}
+    <div class="alert alert-danger" role="alert">{{ t('auth.login.invalidCredentials') }}</div>
+  {% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">
+      <label class="form-label" for="username">{{ t('auth.login.username') }}</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="password">{{ t('auth.login.password') }}</label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">{{ t('auth.login.submit') }}</button>
+  </form>
+</main>
+{% endblock %}
