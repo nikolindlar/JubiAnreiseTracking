@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service.js';
+import { newSignupToken } from '../database/migrate.js';
 
 /** Accepts "12,5" and "12.5" like the admin form (see common/validation/schemas.ts decimalInput). */
 function parseDecimal(raw: string | undefined): number {
@@ -194,5 +195,14 @@ export class SettingsService {
       }
     });
     run(rows);
+  }
+
+  /** Invalidates the current self-signup link (anreise/app.py's /verwaltung/eintragen-link) and returns the new token. */
+  renewSignupToken(): string {
+    const token = newSignupToken();
+    this.database.sqlite
+      .prepare('INSERT INTO settings (key, value) VALUES (\'signup_token\', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run(token);
+    return token;
   }
 }

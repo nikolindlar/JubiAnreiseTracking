@@ -1,0 +1,39 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('signup.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block head %}
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+{% endblock %}
+
+{% block body %}
+<main class="container login-card py-5">
+  <h1 class="h3 mb-3">{{ t('signup.title') }}</h1>
+
+  {% if done %}
+    <p class="fs-lg">{{ t('signup.doneTitle') }} <strong>{{ done }}</strong> {{ t('signup.doneText') }}</p>
+    <p class="fg-2">{{ t('signup.doneHint') }}</p>
+    <p><a href="." class="btn-link ps-0">{{ t('signup.addAnother') }}</a></p>
+  {% else %}
+    <p class="fg-2">{{ t('signup.intro') }}</p>
+    {% if error %}<div class="alert theme-danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label" for="name">{{ t('signup.nameLabel') }}</label>
+        <input class="form-control" id="name" name="name" value="{{ name }}" maxlength="{{ nameMax }}" required
+               autocomplete="off" autocapitalize="words" {{ 'autofocus' if not error }}>
+        <p class="form-text">{{ t('signup.nameHint') }}</p>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="distanceKm">{{ t('signup.distanceLabel') }}</label>
+        <input class="form-control" id="distanceKm" name="distanceKm" value="{{ distanceKm }}" inputmode="decimal"
+               required autocomplete="off" placeholder="{{ t('signup.distancePlaceholder') }}">
+        <p class="form-text">{{ t('signup.distanceHint') }}</p>
+      </div>
+      <button class="btn-solid theme-primary" type="submit">{{ t('signup.submit') }}</button>
+    </form>
+    <p class="form-text mt-3">{{ t('signup.privacyHint') }}</p>
+  {% endif %}
+</main>
+{% endblock %}

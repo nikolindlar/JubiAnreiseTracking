@@ -50,12 +50,14 @@ export class SqliteSessionStore {
   set = (sessionId: string, session: FastifySessionData, callback: Callback): void => {
     try {
       const userId = (session as { userId?: number }).userId ?? null;
+      const deviceLabel = (session as { deviceLabel?: string }).deviceLabel ?? '';
       this.database.sqlite
         .prepare(
-          'INSERT INTO sessions (id_hash, user_id, data, expires_at, created_at)' +
-            ' VALUES (?, ?, ?, ?, ?)' +
+          'INSERT INTO sessions (id_hash, user_id, data, expires_at, created_at, device_label)' +
+            ' VALUES (?, ?, ?, ?, ?, ?)' +
             ' ON CONFLICT(id_hash) DO UPDATE SET' +
-            '   user_id = excluded.user_id, data = excluded.data, expires_at = excluded.expires_at',
+            '   user_id = excluded.user_id, data = excluded.data, expires_at = excluded.expires_at,' +
+            '   device_label = CASE WHEN excluded.device_label = \'\' THEN device_label ELSE excluded.device_label END',
         )
         .run(
           hashSessionId(sessionId),
@@ -63,6 +65,7 @@ export class SqliteSessionStore {
           JSON.stringify(session),
           this.expiresAt(session).toString(),
           this.clock.instant().toString(),
+          deviceLabel,
         );
       callback();
     } catch (error) {
@@ -98,13 +101,24 @@ export class SqliteSessionStore {
     }
   };
 
-  /** For the admin "sessions per device" view (phase 5) and tests. */
-  listForUser(userId: number): { createdAt: string; expiresAt: string; deviceLabel: string }[] {
+  /** For the admin "sessions per device" view and tests. idHash never reveals the raw session id. */
+  listForUser(userId: number): { idHash: string; createdAt: string; expiresAt: string; deviceLabel: string }[] {
     return this.database.sqlite
       .prepare(
-        'SELECT created_at AS createdAt, expires_at AS expiresAt, device_label AS deviceLabel FROM sessions WHERE user_id = ?',
+        'SELECT id_hash AS idHash, created_at AS createdAt, expires_at AS expiresAt, device_label AS deviceLabel' +
+          ' FROM sessions WHERE user_id = ? ORDER BY created_at DESC',
       )
-      .all(userId) as { createdAt: string; expiresAt: string; deviceLabel: string }[];
+      .all(userId) as { idHash: string; createdAt: string; expiresAt: string; deviceLabel: string }[];
+  }
+
+  /** Revokes one session by its idHash (from listForUser), e.g. an admin kicking a single device. */
+  revoke(idHash: string): void {
+    this.database.sqlite.prepare('DELETE FROM sessions WHERE id_hash = ?').run(idHash);
+  }
+
+  /** Revokes every session of a user, e.g. right after deactivating their account. */
+  revokeAllForUser(userId: number): void {
+    this.database.sqlite.prepare('DELETE FROM sessions WHERE user_id = ?').run(userId);
   }
 
   deleteExpired(): number {

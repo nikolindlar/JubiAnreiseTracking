@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 4 (dashboards UI).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 5 (admin).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -28,7 +28,7 @@ Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_H
 created next to the database, same as the Flask app), `ANREISE_ADMIN_USERNAME` (default `admin`) and
 `ANREISE_ADMIN_PASSWORD`, which together create the first admin user on an empty database. Once at least
 one user exists, further accounts (including one per tablet, role `kiosk`) are created with
-`pnpm user:create` or the admin Users page (phase 5).
+`pnpm user:create` or the admin Users page (`/admin`, `users:manage`).
 
 ## Conventions
 
@@ -69,7 +69,24 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   and PV only have placeholder pages until their data layers land in phases 6 and 7.
 - **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
   `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
-  `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, and there is no
+  `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, checkboxes are `.check` (not
+  `.form-check`/`.form-check-input`, which no longer exist), and there is no
   `.text-*`/`.bg-*`/`.display-*`/`.card-title` from Bootstrap 5 — use `.fg-*`/`.bg-*` (the new layer/theme
   scale) and the `.fs-*` step scale instead. Before using a class, grep `node_modules/bootstrap/dist/css/bootstrap.css`
   for it; nothing else catches a class that silently doesn't exist.
+- **Admin forms** (`src/admin/`, `views/pages/admin.njk`). One page, sections hidden per-permission (see
+  `AdminController`); each row is its own `<form>` targeted by other inputs via the HTML `form="id"`
+  attribute, same trick `anreise/app.py`'s templates used, so a table of editable rows needs only one
+  `<form>` per row. Dangerous actions (delete, revoke, renew) use a translated `data-confirm="…"` attribute
+  instead of an inline `onclick`, which strict CSP blocks; `public/js/admin.js` adds the `confirm()` gate.
+  A group of same-named checkboxes (`closedMonths`, `roles`) decodes to a string, a string array, or
+  nothing depending on how many are checked - `checkboxGroup()` in `common/validation/schemas.ts`
+  normalizes that. Deactivating a user (or an admin revoking one specific session) takes effect on the
+  very next request: `PermissionsGuard` re-checks the live `users.active` flag every time, it does not
+  trust the session's cached roles alone. Removing the `admin` role or the last active admin's active flag
+  is refused (`UsersService.countActiveAdmins`), so the admin UI can never lock everyone out.
+- **Self-signup** (`src/signup/`, not in the original plan - added on request). `GET/POST /signup/:token`
+  is public and only ever inserts a new `employees` row (`EmployeesService.addSelf`); the token is compared
+  with `timingSafeEqual` and can be renewed from the admin Employees section if it leaks. A raw (non-JSON,
+  non-view) response, like the CSV export, needs `@RawResponse()` instead of `@ResponseSchema` to pass the
+  "every route documents its response" check.

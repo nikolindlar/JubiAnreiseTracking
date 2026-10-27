@@ -1,0 +1,21 @@
+{
+  "title": "Für die Anreise eintragen",
+  "intro": "Dein Eintrag erscheint auf dem Tablet am Eingang. Dort tippst du jeden Tag deinen Namen und dein Verkehrsmittel an.",
+  "doneTitle": "Danke!",
+  "doneText": "erscheint ab sofort auf dem Tablet am Eingang.",
+  "doneHint": "Falls Name oder Strecke korrigiert werden müssen, sag bitte der Verwaltung Bescheid.",
+  "addAnother": "Weitere Person eintragen",
+  "nameLabel": "Welcher Name soll angezeigt werden?",
+  "nameHint": "Gerne auch ein Spitzname. Er ist auf dem Tablet für alle sichtbar.",
+  "distanceLabel": "Wie weit fährst du jeden Tag? Hin- und Rückfahrt, in km",
+  "distancePlaceholder": "z. B. 24",
+  "distanceHint": "Beispiel: 12 km einfache Strecke = 24 km.",
+  "submit": "Eintragen",
+  "privacyHint": "Gespeichert werden nur der Name und die Strecke. Welches Verkehrsmittel du an einem Tag nimmst, wird nicht mit deinem Namen gespeichert, sondern nur als Tagessumme aller Anreisen.",
+  "errors": {
+    "nameRequired": "Bitte einen Namen eingeben.",
+    "nameTooLong": "Der Name darf höchstens {{max}} Zeichen lang sein.",
+    "distanceOutOfRange": "Bitte die Strecke als Zahl zwischen 0 und {{max}} km eingeben.",
+    "nameTaken": "Diesen Namen gibt es schon. Bitte einen anderen wählen, z. B. mit Initial."
+  }
+}

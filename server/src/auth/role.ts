@@ -42,6 +42,16 @@ export function hasPermission(roles: readonly Role[], permission: Permission): b
   return permissionsFor(roles).has(permission);
 }
 
+/** Every permission except arrival:book: used to gate /admin itself ("any admin permission"). */
+export const ADMIN_PERMISSIONS: readonly Permission[] = Object.values(Permission).filter(
+  (permission) => permission !== Permission.ArrivalBook,
+);
+
+export function hasAnyPermission(roles: readonly Role[], permissions: readonly Permission[]): boolean {
+  const granted = permissionsFor(roles);
+  return permissions.some((permission) => granted.has(permission));
+}
+
 export function isRole(value: string): value is Role {
   return (Object.values(Role) as string[]).includes(value);
 }

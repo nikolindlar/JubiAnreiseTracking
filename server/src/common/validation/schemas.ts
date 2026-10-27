@@ -60,3 +60,29 @@ export const checkbox = z
 
 /** Positive integer from a route parameter or form field. */
 export const idParam = z.coerce.number().int().positive();
+
+/**
+ * A group of same-named HTML checkboxes (only the checked ones are submitted):
+ * absent, a single value, or several values depending on how many are checked.
+ * Normalizes to an array before `valueSchema` validates each entry.
+ */
+export function checkboxGroup<T extends z.ZodType>(valueSchema: T): z.ZodType<z.output<T>[], unknown> {
+  return z
+    .union([z.string(), z.array(z.string())])
+    .optional()
+    .transform((value, ctx): z.output<T>[] => {
+      const raw = value === undefined ? [] : Array.isArray(value) ? value : [value];
+      const parsed: z.output<T>[] = [];
+      for (const item of raw) {
+        const result = valueSchema.safeParse(item);
+        if (result.success) {
+          parsed.push(result.data as z.output<T>);
+        } else {
+          for (const issue of result.error.issues) {
+            ctx.issues.push({ ...issue, input: item } as never);
+          }
+        }
+      }
+      return parsed;
+    });
+}

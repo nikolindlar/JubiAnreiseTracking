@@ -2,6 +2,7 @@ import { METHOD_METADATA, PATH_METADATA, REDIRECT_METADATA } from '@nestjs/commo
 import { ModulesContainer } from '@nestjs/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { RAW_RESPONSE_METADATA } from '../src/common/validation/raw-response.decorator.js';
 import { RESPONSE_SCHEMA_METADATA } from '../src/common/validation/response-schema.decorator.js';
 import { createTestApp, type TestApp } from './helpers/test-app.js';
 
@@ -13,7 +14,7 @@ describe('conventions', () => {
   });
   afterAll(() => t.close());
 
-  it('every route declares its response with @ResponseSchema (or is a redirect)', () => {
+  it('every route declares its response with @ResponseSchema (or is a redirect or @RawResponse)', () => {
     const controllers = [...t.app.get(ModulesContainer).values()].flatMap((module) => [
       ...module.controllers.values(),
     ]);
@@ -30,7 +31,8 @@ describe('conventions', () => {
         routes.push(route);
         if (
           !Reflect.getMetadata(RESPONSE_SCHEMA_METADATA, handler) &&
-          !Reflect.getMetadata(REDIRECT_METADATA, handler)
+          !Reflect.getMetadata(REDIRECT_METADATA, handler) &&
+          !Reflect.getMetadata(RAW_RESPONSE_METADATA, handler)
         ) {
           missing.push(route);
         }

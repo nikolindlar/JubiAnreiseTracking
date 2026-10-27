@@ -31,6 +31,26 @@ export function totals(sqlite: Database.Database, dayFrom: string, dayTo: string
   return totalsRow(sqlite, dayFrom, dayTo);
 }
 
+export interface DailyRow {
+  readonly day: string;
+  readonly mode: string;
+  readonly trips: number;
+  readonly km: number;
+  readonly co2G: number;
+  readonly baselineG: number;
+}
+
+/** Every (day, mode) row, for the admin CSV export - never filtered by the privacy threshold (admin-only). */
+export function dailyRows(sqlite: Database.Database): DailyRow[] {
+  return sqlite
+    .prepare(
+      `SELECT d.day AS day, m.label AS mode, d.trips AS trips, d.km AS km, d.co2_g AS co2G, d.baseline_g AS baselineG
+       FROM daily_totals d JOIN modes m ON m.id = d.mode_id
+       ORDER BY d.day, m.sort`,
+    )
+    .all() as DailyRow[];
+}
+
 export function baselineFactor(sqlite: Database.Database): number {
   const row = sqlite.prepare('SELECT factor_g AS factorG FROM modes WHERE is_baseline = 1 LIMIT 1').get() as
     | { factorG: number }

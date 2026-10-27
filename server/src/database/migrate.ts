@@ -40,7 +40,7 @@ function applyDefaultModeFlags(sqlite: Database.Database): void {
 }
 
 /** `secrets.token_urlsafe(9)`-equivalent: a short, URL-safe random token for self-signup links. */
-function newSignupToken(): string {
+export function newSignupToken(): string {
   return randomBytes(9).toString('base64url');
 }
 

@@ -44,5 +44,13 @@
   "internal": {
     "title": "Interner Fehler",
     "message": "Etwas ist schiefgelaufen. Bitte später erneut versuchen."
+  },
+  "usernameTaken": {
+    "title": "Benutzername vergeben",
+    "message": "Diesen Benutzernamen gibt es schon. Bitte einen anderen wählen."
+  },
+  "lastAdmin": {
+    "title": "Letzte Administration",
+    "message": "Das war die letzte aktive Administration. Mindestens eine muss aktiv bleiben und die Rolle behalten."
   }
 }

@@ -258,6 +258,7 @@ server/
 | `/admin/meal-plans`, `…/confirm`, `…/:month`, `…/:month/delete` | `/verwaltung/essensplan…` | `mealPlan:manage` |
 | `/admin/export.csv` | `/verwaltung/export.csv` | `export:read` |
 | `/admin/users…` | – | `users:manage` |
+| `/signup/:token` | `/eintragen/<token>` | public, token-gated (not in this plan's original scope - added on request) |
 
 The JSON responses move to camelCase. Since the dashboard JS is rewritten too, there is no compatibility need.
 
@@ -301,7 +302,7 @@ Meal plan fixtures are generated with `exceljs` and mirror the openpyxl fixtures
 | 2 | **Auth & roles:** users/roles/sessions, session store, login/logout, guard + decorators, CSRF, rate limit, first admin, CLI | Role × route matrix is green |
 | 3 | **Commute core:** ArrivalService, receipts, undo, kiosk page + outbox JS, arrivals API, commute dashboard API with privacy threshold, records, monthly, comparisons | Ported commute tests + durability tests are green |
 | 4 | **Dashboards UI:** three public pages, Bootstrap cards, uPlot charts, rotation, redirects | Checked on a 1080p screen and a tablet |
-| 5 | **Admin:** employees, modes, settings, notice, PV settings, CSV export, users | Ported admin tests are green |
+| 5 | **Admin:** employees, modes, settings, notice, PV settings, CSV export, users, plus the self-signup link (`/signup/:token`, `anreise/app.py`'s `/eintragen/<token>`, not in this plan's original scope - added on request) | Ported admin tests are green |
 | 6 | **Meal plan:** parser port, preview/confirm/correct/delete, NutritionService, housekeeping access | Ported `test_essensplan.py` and nutrition tests are green |
 | 7 | **PV:** sources, recorder, collector, dashboard API, admin status | Ported `test_pv.py` is green. Demo runs 24 h on the target server |
 | 8 | **Deploy:** build, systemd unit (`node dist/main.js`, `TZ=Europe/Berlin`), `install.sh` for any systemd-based Linux server with Node 26 and build tools (a Raspberry Pi is optional), README + CLAUDE.md | Fresh install and update from Flask both work |

@@ -9,6 +9,15 @@
   max-width: 24rem;
 }
 
+/* Admin forms (notice, settings, PV): readable line length instead of the full page width. */
+.form-narrow {
+  max-width: 36rem;
+}
+
+.form-medium {
+  max-width: 40rem;
+}
+
 /* Dashboards (reception screen): comparison bars, mode shares, trend chart, rotation timer. */
 main.dashboard {
   max-width: 1800px;

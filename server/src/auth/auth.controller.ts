@@ -71,6 +71,7 @@ export class AuthController {
     request.session.userId = user.id;
     request.session.username = user.username;
     request.session.roles = roles;
+    request.session.deviceLabel = String(request.headers['user-agent'] ?? '').slice(0, 120);
     request.session.options({ maxAge: roles.includes(Role.Kiosk) ? KIOSK_SESSION_MS : TWELVE_HOURS_MS });
     this.users.recordLogin(user.id, this.clock.instant().toString());
     return { url: safeNext(body.next) ?? landingPage(roles) };

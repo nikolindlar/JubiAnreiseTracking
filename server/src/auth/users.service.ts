@@ -59,6 +59,18 @@ export class UsersService {
     return (this.sqlite.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n;
   }
 
+  /** For the admin Users page: refuse to deactivate or de-role the last active admin, or lock everyone out. */
+  countActiveAdmins(): number {
+    return (
+      this.sqlite
+        .prepare(
+          "SELECT COUNT(DISTINCT u.id) AS n FROM users u JOIN user_roles r ON r.user_id = u.id" +
+            " WHERE u.active = 1 AND r.role = ?",
+        )
+        .get(Role.Admin) as { n: number }
+    ).n;
+  }
+
   findByUsername(username: string): User | undefined {
     const row = this.sqlite.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE').get(username) as
       | UserRow

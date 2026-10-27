@@ -1,0 +1,327 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('admin.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="container-fluid py-3 px-3 md:px-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0">{{ t('admin.title') }}</h1>
+    <nav class="d-flex flex-wrap gap-3 align-items-center">
+      <a href="/dashboard/commute">{{ t('admin.nav.commute') }}</a>
+      <a href="/dashboard/meals">{{ t('admin.nav.meals') }}</a>
+      <a href="/dashboard/pv">{{ t('admin.nav.pv') }}</a>
+      {% if permissions.kiosk %}<a href="/kiosk">{{ t('admin.nav.kiosk') }}</a>{% endif %}
+      {% if permissions.export %}<a href="/admin/export.csv">{{ t('admin.nav.export') }}</a>{% endif %}
+      <form method="post" action="/logout" class="d-inline">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button class="btn-text" type="submit">{{ t('admin.nav.logout') }}</button>
+      </form>
+    </nav>
+  </header>
+
+  {% if permissions.notice %}
+  <section class="mb-5" id="hinweis">
+    <h2 class="h4">{{ t('admin.notice.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.notice.hint', { max: noticeMax }) }}</p>
+    <form method="post" action="/admin/notice" class="d-flex flex-column gap-2 form-narrow">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <textarea class="form-control" name="kioskNotice" rows="3" maxlength="{{ noticeMax }}"
+                placeholder="{{ t('admin.notice.placeholder') }}">{{ settings.kioskNotice }}</textarea>
+      <label class="form-label">{{ t('admin.notice.untilLabel') }}
+        <input class="form-control" type="date" name="kioskNoticeUntil" value="{{ settings.kioskNoticeUntil }}"></label>
+      <p class="fg-2 mb-0">{{ t('admin.notice.statusLabel') }}
+        {% if noticeActive %}<strong>{{ t('admin.notice.statusActive') }}</strong>
+          {% if settings.kioskNoticeUntil %}{{ t('admin.notice.statusActiveUntil', { date: settings.kioskNoticeUntil }) }}{% endif %}
+        {% elif settings.kioskNotice %}<span class="fg-danger">{{ t('admin.notice.statusExpired') }}</span>
+        {% else %}{{ t('admin.notice.statusNone') }}{% endif %}</p>
+      <div class="d-flex gap-2">
+        <button class="btn-solid theme-primary" name="action" value="save" type="submit">{{ t('admin.notice.save') }}</button>
+        <button class="btn-outline theme-danger" name="action" value="delete" type="submit">{{ t('admin.notice.delete') }}</button>
+      </div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if permissions.employees %}
+  <section class="mb-5" id="mitarbeitende">
+    <h2 class="h4">{{ t('admin.employees.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.employees.hint') }}</p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr>
+          <th>{{ t('admin.employees.nameHeader') }}</th>
+          <th>{{ t('admin.employees.distanceHeader') }}</th>
+          <th>{{ t('admin.employees.activeHeader') }}</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+        {% for e in employees %}
+          {% set f = 'emp-' ~ e.id %}
+          <tr>
+            <td>
+              <form id="{{ f }}" method="post" action="/admin/employees/{{ e.id }}">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+              </form>
+              <input form="{{ f }}" class="form-control" name="name" value="{{ e.name }}" required>
+            </td>
+            <td>
+              <input form="{{ f }}" class="form-control d-inline-block w-auto" name="distanceKm"
+                     value="{{ fmtNumber(e.distanceKm, { useGrouping: false }) }}" inputmode="decimal" size="6">
+              {% if e.distanceKm <= 0 %}<span class="fg-danger">{{ t('admin.employees.distanceMissing') }}</span>{% endif %}
+              {% if e.selfAddedAt %}<span class="badge theme-info" title="{{ e.selfAddedAt }}">{{ t('admin.employees.selfAdded', { date: e.selfAddedAt }) }}</span>{% endif %}
+            </td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="active" value="1" {{ 'checked' if e.active }}></td>
+            <td class="text-nowrap">
+              <button form="{{ f }}" class="btn-outline theme-primary btn-sm" name="action" value="save" type="submit">{{ t('admin.employees.save') }}</button>
+              <button form="{{ f }}" class="btn-outline theme-danger btn-sm" name="action" value="delete" type="submit"
+                      data-confirm="{{ t('admin.employees.confirmDelete', { name: e.name }) }}">{{ t('admin.employees.delete') }}</button>
+            </td>
+          </tr>
+        {% endfor %}
+          <tr>
+            <td>
+              <form id="emp-new" method="post" action="/admin/employees">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+              </form>
+              <input form="emp-new" class="form-control" name="name" placeholder="{{ t('admin.employees.newNamePlaceholder') }}" required>
+            </td>
+            <td><input form="emp-new" class="form-control d-inline-block w-auto" name="distanceKm" placeholder="{{ t('admin.employees.distancePlaceholder') }}" inputmode="decimal" size="6"></td>
+            <td></td>
+            <td><button form="emp-new" class="btn-solid theme-primary btn-sm" type="submit">{{ t('admin.employees.add') }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h5 mt-4" id="eintragen">{{ t('admin.employees.signupHeading') }}</h3>
+    <p class="fg-2">{{ t('admin.employees.signupHint') }}</p>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <code id="signup-url">{{ signupUrl }}</code>
+      <button type="button" class="btn-outline theme-primary btn-sm" id="signup-copy"
+              data-copied="{{ t('admin.employees.signupCopied') }}" data-select="{{ t('admin.employees.signupSelect') }}">{{ t('admin.employees.signupCopy') }}</button>
+      <form method="post" action="/admin/employees/signup-token/renew">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button class="btn-outline theme-danger btn-sm" type="submit" data-confirm="{{ t('admin.employees.confirmRenewSignupToken') }}">{{ t('admin.employees.signupRenew') }}</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if permissions.modes %}
+  <section class="mb-5" id="verkehrsmittel">
+    <h2 class="h4">{{ t('admin.modes.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.modes.hint') }}</p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr>
+          <th>{{ t('admin.modes.iconHeader') }}</th>
+          <th>{{ t('admin.modes.labelHeader') }}</th>
+          <th>{{ t('admin.modes.factorHeader') }}</th>
+          <th>{{ t('admin.modes.sourceHeader') }}</th>
+          <th>{{ t('admin.modes.activeHeader') }}</th>
+          <th>{{ t('admin.modes.baselineHeader') }}</th>
+          <th>{{ t('admin.modes.greenHeader') }}</th>
+          <th>{{ t('admin.modes.humanHeader') }}</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+        {% for m in modes %}
+          {% set f = 'mode-' ~ m.id %}
+          <tr>
+            <td>
+              <form id="{{ f }}" method="post" action="/admin/modes/{{ m.id }}">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+              </form>
+              <input form="{{ f }}" class="form-control d-inline-block w-auto" name="icon" value="{{ m.icon }}" size="3">
+            </td>
+            <td><input form="{{ f }}" class="form-control" name="label" value="{{ m.label }}" required></td>
+            <td><input form="{{ f }}" class="form-control d-inline-block w-auto" name="factorG"
+                       value="{{ fmtNumber(m.factorG, { useGrouping: false }) }}" inputmode="decimal" size="5"></td>
+            <td><input form="{{ f }}" class="form-control" name="source" value="{{ m.source }}" size="20"></td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="active" value="1" {{ 'checked' if m.active }}></td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="isBaseline" value="1" {{ 'checked' if m.isBaseline }}></td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="isGreen" value="1" {{ 'checked' if m.isGreen }}></td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="isHuman" value="1" {{ 'checked' if m.isHuman }}></td>
+            <td><button form="{{ f }}" class="btn-outline theme-primary btn-sm" type="submit">{{ t('admin.modes.save') }}</button></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% if permissions.settings %}
+  <section class="mb-5" id="einstellungen">
+    <h2 class="h4">{{ t('admin.settings.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.settings.hint') }}</p>
+    <form method="post" action="/admin/settings" class="d-flex flex-column gap-3 form-medium">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="form-label">{{ t('admin.settings.daysPerYearLabel') }}
+        <input class="form-control d-inline-block w-auto" name="mealsDaysPerYear"
+               value="{{ fmtNumber(settings.mealsDaysPerYear, { useGrouping: false }) }}" inputmode="decimal" size="8"></label>
+
+      <fieldset>
+        <legend class="h6">{{ t('admin.settings.closedMonthsLegend') }}</legend>
+        {% for label in monthLabels %}
+          <label class="d-inline-flex align-items-center gap-1 me-3">
+            <input class="check" type="checkbox" name="closedMonths" value="{{ loop.index }}"
+                   {{ 'checked' if loop.index in settings.mealsClosedMonths }}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </fieldset>
+
+      <label class="form-label">{{ t('admin.settings.organicShareLabel') }}
+        <input class="form-control d-inline-block w-auto" name="mealsOrganicShare"
+               value="{{ fmtNumber(settings.mealsOrganicShare, { useGrouping: false }) }}" inputmode="decimal" size="5"></label>
+      <label class="form-label">{{ t('admin.settings.vegKgLabel') }}
+        <input class="form-control d-inline-block w-auto" name="mealsVegKgPerDay"
+               value="{{ fmtNumber(settings.mealsVegKgPerDay, { useGrouping: false }) }}" inputmode="decimal" size="5"></label>
+      <label class="form-label">{{ t('admin.settings.mixedKgLabel') }}
+        <input class="form-control d-inline-block w-auto" name="mealsMixedKgPerDay"
+               value="{{ fmtNumber(settings.mealsMixedKgPerDay, { useGrouping: false }) }}" inputmode="decimal" size="5"></label>
+      <p class="fg-2 small">{{ t('admin.settings.kgSourceHint') }}</p>
+
+      <fieldset>
+        <legend class="h6">{{ t('admin.settings.weightsLegend') }}</legend>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightBreakfast') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightBreakfast"
+                 value="{{ fmtNumber(settings.mealsWeightBreakfast, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightLunch') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightLunch"
+                 value="{{ fmtNumber(settings.mealsWeightLunch, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightPacks') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightPacks"
+                 value="{{ fmtNumber(settings.mealsWeightPacks, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightDinner') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightDinner"
+                 value="{{ fmtNumber(settings.mealsWeightDinner, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightSnack') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightSnack"
+                 value="{{ fmtNumber(settings.mealsWeightSnack, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightCoffee') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightCoffee"
+                 value="{{ fmtNumber(settings.mealsWeightCoffee, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+        <label class="d-inline-flex align-items-center gap-1 me-3">{{ t('admin.settings.weightCake') }}
+          <input class="form-control d-inline-block w-auto" name="mealsWeightCake"
+                 value="{{ fmtNumber(settings.mealsWeightCake, { useGrouping: false }) }}" inputmode="decimal" size="4"></label>
+      </fieldset>
+      <p class="fg-2 small">{{ t('admin.settings.weightsHint') }}</p>
+
+      <label class="form-label">{{ t('admin.settings.rotationLabel') }}
+        <input class="form-control d-inline-block w-auto" name="screenRotationSeconds"
+               value="{{ fmtNumber(settings.screenRotationSeconds, { useGrouping: false }) }}" inputmode="numeric" size="4"></label>
+      <p class="fg-2 small">{{ t('admin.settings.rotationHint') }}</p>
+
+      <label class="form-label">{{ t('admin.settings.privacyLabel') }}
+        <input class="form-control d-inline-block w-auto" name="privacyMinTripsToday"
+               value="{{ fmtNumber(settings.privacyMinTripsToday, { useGrouping: false }) }}" inputmode="numeric" size="4"></label>
+      <p class="fg-2 small">{{ t('admin.settings.privacyHint') }}</p>
+
+      <div><button class="btn-solid theme-primary" type="submit">{{ t('admin.settings.save') }}</button></div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if permissions.pv %}
+  <section class="mb-5" id="pv">
+    <h2 class="h4">{{ t('admin.pv.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.pv.hint') }}</p>
+    <form method="post" action="/admin/pv" class="d-flex flex-column gap-3 form-narrow">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="form-label">{{ t('admin.pv.sourceLabel') }}
+        <input class="form-control" name="pvSource" value="{{ settings.pvSource }}" placeholder="{{ t('admin.pv.sourcePlaceholder') }}" size="22"></label>
+      <p class="fg-2 mb-0">{{ t('admin.pv.statusLabel') }}
+        {% if not settings.pvSource %}{{ t('admin.pv.statusNotConfigured') }}
+        {% else %}{{ t('admin.pv.statusConfigured') }}{% endif %}</p>
+      <label class="form-label">{{ t('admin.pv.kwpLabel') }}
+        <input class="form-control d-inline-block w-auto" name="pvKwp" value="{{ settings.pvKwp }}" inputmode="decimal" size="6"></label>
+      <label class="form-label">{{ t('admin.pv.co2Label') }}
+        <input class="form-control d-inline-block w-auto" name="pvCo2GPerKwh"
+               value="{{ fmtNumber(settings.pvCo2GPerKwh, { useGrouping: false }) }}" inputmode="decimal" size="6"></label>
+      <p class="fg-2 small">{{ t('admin.pv.co2Hint') }}</p>
+      <label class="form-label">{{ t('admin.pv.evLabel') }}
+        <input class="form-control d-inline-block w-auto" name="pvEvKwhPer100km"
+               value="{{ fmtNumber(settings.pvEvKwhPer100km, { useGrouping: false }) }}" inputmode="decimal" size="5"></label>
+      <div><button class="btn-solid theme-primary" type="submit">{{ t('admin.pv.save') }}</button></div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if permissions.users %}
+  <section class="mb-5" id="users">
+    <h2 class="h4">{{ t('admin.users.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.users.hint') }}</p>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr>
+          <th>{{ t('admin.users.usernameHeader') }}</th>
+          <th>{{ t('admin.users.rolesHeader') }}</th>
+          <th>{{ t('admin.users.activeHeader') }}</th>
+          <th>{{ t('admin.users.lastLoginHeader') }}</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+        {% for u in users %}
+          {% set f = 'user-' ~ u.id %}
+          <tr>
+            <td>{{ u.username }}{% if u.displayName %} <span class="fg-2">({{ u.displayName }})</span>{% endif %}</td>
+            <td>
+              <form id="{{ f }}" method="post" action="/admin/users/{{ u.id }}">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+              </form>
+              <label class="d-inline-flex align-items-center gap-1 me-3"><input form="{{ f }}" class="check" type="checkbox" name="roles" value="admin" {{ 'checked' if 'admin' in u.roles }}> {{ t('admin.users.roleAdmin') }}</label>
+              <label class="d-inline-flex align-items-center gap-1 me-3"><input form="{{ f }}" class="check" type="checkbox" name="roles" value="housekeeping" {{ 'checked' if 'housekeeping' in u.roles }}> {{ t('admin.users.roleHousekeeping') }}</label>
+              <label class="d-inline-flex align-items-center gap-1 me-3"><input form="{{ f }}" class="check" type="checkbox" name="roles" value="kiosk" {{ 'checked' if 'kiosk' in u.roles }}> {{ t('admin.users.roleKiosk') }}</label>
+            </td>
+            <td><input form="{{ f }}" class="check" type="checkbox" name="active" value="1" {{ 'checked' if u.active }}></td>
+            <td>{{ u.lastLoginAt or t('admin.users.neverLoggedIn') }}</td>
+            <td><button form="{{ f }}" class="btn-outline theme-primary btn-sm" type="submit">{{ t('admin.users.save') }}</button></td>
+          </tr>
+          <tr>
+            <td colspan="5" class="pt-0">
+              <form method="post" action="/admin/users/{{ u.id }}/reset-password" class="d-inline-flex gap-2 align-items-center me-3">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <input class="form-control d-inline-block w-auto" type="password" name="password"
+                       placeholder="{{ t('admin.users.resetPasswordPlaceholder') }}" minlength="8" required>
+                <button class="btn-outline theme-secondary btn-sm" type="submit">{{ t('admin.users.resetPassword') }}</button>
+              </form>
+              {% if u.sessions.length %}
+                <span class="fg-2 small">{{ t('admin.users.sessionsHeading') }}:</span>
+                {% for s in u.sessions %}
+                  <form method="post" action="/admin/users/{{ u.id }}/sessions/{{ s.idHash }}/revoke" class="d-inline-flex gap-1 align-items-center me-2">
+                    <input type="hidden" name="_csrf" value="{{ csrf }}">
+                    <span class="fg-2 small">{{ s.deviceLabel or '?' }} ({{ t('admin.users.sessionSince', { date: s.createdAt }) }})</span>
+                    <button class="btn-text btn-sm" type="submit" data-confirm="{{ t('admin.users.confirmRevokeSession') }}">{{ t('admin.users.revokeSession') }}</button>
+                  </form>
+                {% endfor %}
+              {% else %}
+                <span class="fg-2 small">{{ t('admin.users.noSessions') }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="h5 mt-4">{{ t('admin.users.newUserHeading') }}</h3>
+    <form method="post" action="/admin/users" class="d-flex flex-wrap gap-2 align-items-center">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <input class="form-control d-inline-block w-auto" name="username" placeholder="{{ t('admin.users.newUsernamePlaceholder') }}" required>
+      <input class="form-control d-inline-block w-auto" name="displayName" placeholder="{{ t('admin.users.newDisplayNamePlaceholder') }}">
+      <input class="form-control d-inline-block w-auto" type="password" name="password" placeholder="{{ t('admin.users.newPasswordPlaceholder') }}" minlength="8" required>
+      <label class="d-inline-flex align-items-center gap-1 me-3"><input class="check" type="checkbox" name="roles" value="admin"> {{ t('admin.users.roleAdmin') }}</label>
+      <label class="d-inline-flex align-items-center gap-1 me-3"><input class="check" type="checkbox" name="roles" value="housekeeping"> {{ t('admin.users.roleHousekeeping') }}</label>
+      <label class="d-inline-flex align-items-center gap-1 me-3"><input class="check" type="checkbox" name="roles" value="kiosk"> {{ t('admin.users.roleKiosk') }}</label>
+      <button class="btn-solid theme-primary" type="submit">{{ t('admin.users.add') }}</button>
+    </form>
+  </section>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="/static/js/admin.js"></script>
+{% endblock %}
