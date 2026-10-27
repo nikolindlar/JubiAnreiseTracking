@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 2 (auth & roles).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 3 (commute core).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -54,3 +54,10 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   (`admin`, `housekeeping`, `kiosk`) map to permissions; controllers check permissions, never roles.
   Sessions are server-side (`sessions` table, see `src/auth/session-store.ts`), so they survive a
   restart and can be revoked. POST/DELETE routes that aren't `@Public()` also need `@UseGuards(CsrfGuard)`.
+- **Commute booking durability** (`src/commute/`). `POST /api/arrivals` commits the booking and an
+  idempotency receipt (`arrival_receipts`: just a client-chosen `bookingId` and the day, never the
+  employee or mode) in one transaction before answering, so a retry with the same `bookingId` is
+  recognised rather than counted twice. Only today or yesterday are bookable. Undo tokens
+  (`UndoStore`) live only in memory and carry no name; after a restart a booking can no longer be
+  undone, but it is never lost. The kiosk page's outbox (`public/js/kiosk.js`) saves a booking to
+  `localStorage` before attempting to send it, for the same reason.

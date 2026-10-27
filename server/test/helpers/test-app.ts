@@ -8,6 +8,7 @@ import { configureApp, createAdapter } from '../../src/app.factory.js';
 import { AppModule } from '../../src/app.module.js';
 import { ClockService } from '../../src/common/clock/clock.service.js';
 import { DatabaseService } from '../../src/database/database.service.js';
+import { SettingsService } from '../../src/settings/settings.service.js';
 import { FixedClock } from './fixed-clock.js';
 
 export interface TestApp {
@@ -42,5 +43,8 @@ export async function createTestApp(
   await configureApp(app);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
+  // Matches the Python fixture's convention (see CLAUDE.md): tests that cover the
+  // threshold itself set it explicitly via SettingsService.
+  app.get(SettingsService).set({ privacyMinTripsToday: 0 });
   return { app, clock, database, inject: app.inject.bind(app), close: () => app.close() };
 }

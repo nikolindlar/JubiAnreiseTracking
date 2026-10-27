@@ -1,0 +1,14 @@
+{
+  "title": "Erfassung",
+  "pickName": "Wer kommt an?",
+  "pickMode": "Womit?",
+  "back": "Zurück",
+  "saved": "Gespeichert",
+  "pending": "Wird übertragen …",
+  "pendingCount": "{{count}} noch zu übertragen",
+  "undo": "Rückgängig",
+  "undoIn": "Rückgängig ({{seconds}} s)",
+  "undone": "Rückgängig gemacht.",
+  "error": "Das hat nicht geklappt. Bitte erneut versuchen.",
+  "offline": "Kein Netzwerk – wird gespeichert und automatisch nachgereicht."
+}
