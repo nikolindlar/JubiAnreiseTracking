@@ -5,14 +5,22 @@ import { CommonModule } from './common/common.module.js';
 import { validationProviders } from './common/validation/validation.providers.js';
 import { CommuteModule } from './commute/commute.module.js';
 import { ConfigModule } from './config/config.module.js';
+import { DashboardsModule } from './dashboards/dashboards.module.js';
 import { DatabaseModule } from './database/database.module.js';
-import { HomeController } from './home/home.controller.js';
 import { I18nModule } from './i18n/i18n.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 
 @Module({
-  imports: [ConfigModule, CommonModule, DatabaseModule, SettingsModule, I18nModule, AuthModule, CommuteModule],
-  controllers: [HomeController],
+  imports: [
+    ConfigModule,
+    CommonModule,
+    DatabaseModule,
+    SettingsModule,
+    I18nModule,
+    AuthModule,
+    CommuteModule,
+    DashboardsModule,
+  ],
   providers: [...validationProviders],
 })
 export class AppModule {}

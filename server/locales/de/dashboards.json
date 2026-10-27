@@ -1,0 +1,90 @@
+{
+  "rotation": {
+    "prefix": "Weiter zum {{name}} in",
+    "unit": "s"
+  },
+  "commute": {
+    "name": "Anreise-Dashboard",
+    "title": "CO₂ unserer Anreise",
+    "today": {
+      "heading": "Heute",
+      "savedLabel": "CO₂ eingespart",
+      "noTrips": "Noch keine Anreisen erfasst",
+      "capturedOf": "Erfasst: <strong>{{trips}} von {{staff}}</strong> Mitarbeitenden",
+      "hiddenNotice": "Die heutigen Werte erscheinen, sobald <strong>{{minTrips}} Anreisen</strong> erfasst sind.",
+      "hiddenExtra": "So bleibt anonym, wie die Ersten des Tages angereist sind."
+    },
+    "year": {
+      "headingPrefix": "Jahr",
+      "greenShare": "Klimafreundlich: <strong>{{share}}</strong> aller Anreisen",
+      "sinceYesterday": "Stand: bis gestern"
+    },
+    "legend": {
+      "actual": "tatsächlich ausgestoßen",
+      "baseline": "wenn alle allein mit dem Auto (Verbrenner) gekommen wären"
+    },
+    "avgPerKm": "<strong>Ø {{value}} g CO₂/km</strong>",
+    "avgCar": "mit dem Auto: {{value}} g/km",
+    "modes": {
+      "headingPrefix": "Verkehrsmittel",
+      "legendGreen": "klimafreundlich",
+      "legendRest": "übrige · Anteil an allen Anreisen"
+    },
+    "distance": {
+      "heading": "Gefahrene Strecke"
+    },
+    "human": {
+      "heading": "Mit Muskelkraft",
+      "hint": "zu Fuß & Rad"
+    },
+    "flights": {
+      "headingPrefix": "Eingespartes CO₂",
+      "headingSuffix": "entspricht",
+      "none": "Noch nichts eingespart",
+      "ofFlight": "eines Flugs",
+      "flightSingular": "Flug",
+      "flightPlural": "Flüge",
+      "perPerson": "(einfache Strecke, pro Person)"
+    },
+    "records": {
+      "headingPrefix": "Rekorde",
+      "none": "Noch keine Rekorde – gezählt werden Tage mit mindestens {{minTrips}} Anreisen.",
+      "bestDay": "klimafreundlich am besten Tag ({{day}})",
+      "streak": "in Folge mit mindestens 50 % klimafreundlich",
+      "day": "Tag",
+      "days": "Tage"
+    },
+    "trend": {
+      "headingPrefix": "Ø g CO₂/km je Monat",
+      "prevYear": "Vorjahr {{year}}: Ø {{value}} g CO₂/km",
+      "prevYearUnavailable": "Vorjahresvergleich ab {{year}} möglich",
+      "noData": "Noch keine Daten",
+      "xAxis": "Monat",
+      "yAxis": "g CO₂/km",
+      "series": "Ø g CO₂/km",
+      "prevSeries": "Vorjahr"
+    },
+    "compare": {
+      "timesAsFar": "so weit wie <strong>{{factor}}× {{label}}</strong>",
+      "shareAsFar": "so weit wie <strong>{{percent}} der Strecke {{label}}</strong>"
+    },
+    "units": {
+      "km": "{{value}} km",
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
+    },
+    "footnotePrefix": "Emissionsfaktoren: Umweltbundesamt (TREMOD 2024) bzw. daraus abgeleitet. Flüge: einfache Strecke ab München, Näherung über Entfernung × 290 g/km (Inland) bzw. 210 g/km (Ausland). Entfernungen: Luftlinie. Rekorde zählen nur Tage mit mindestens",
+    "footnoteSuffix": "Anreisen."
+  },
+  "meals": {
+    "name": "Verpflegungs-Dashboard",
+    "title": "CO₂ unserer Verpflegung",
+    "comingSoon": "Diese Ansicht folgt, sobald der Essensplan-Import eingerichtet ist."
+  },
+  "pv": {
+    "name": "PV-Dashboard",
+    "title": "Sonnenstrom von unserem Dach",
+    "comingSoon": "Diese Ansicht folgt, sobald die PV-Anlage angebunden ist."
+  }
+}

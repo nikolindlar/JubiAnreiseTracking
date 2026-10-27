@@ -3,10 +3,10 @@
 {% block title %}{{ t('auth.login.title') }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container py-5" style="max-width: 24rem;">
+<main class="container login-card py-5">
   <h1 class="h3 mb-3">{{ t('auth.login.title') }}</h1>
   {% if invalidCredentials %}
-    <div class="alert alert-danger" role="alert">{{ t('auth.login.invalidCredentials') }}</div>
+    <div class="alert theme-danger" role="alert">{{ t('auth.login.invalidCredentials') }}</div>
   {% endif %}
   <form method="post" action="/login">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
@@ -19,7 +19,7 @@
       <label class="form-label" for="password">{{ t('auth.login.password') }}</label>
       <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
     </div>
-    <button class="btn btn-primary w-100" type="submit">{{ t('auth.login.submit') }}</button>
+    <button class="btn-solid theme-primary w-100" type="submit">{{ t('auth.login.submit') }}</button>
   </form>
 </main>
 {% endblock %}

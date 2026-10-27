@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Redirect } from '@nestjs/common';
 import { z } from 'zod';
 
 import { Public } from '../auth/public.decorator.js';
@@ -70,5 +70,12 @@ export class CommuteDashboardController {
   @ResponseSchema(commuteDashboardResponse)
   get(): CommuteDashboardResponse {
     return toResponse(this.dashboard.get());
+  }
+
+  @Get('anreise')
+  @Public()
+  @Redirect('/api/dashboard/commute', 301)
+  legacyPath(): void {
+    // handled by @Redirect
   }
 }

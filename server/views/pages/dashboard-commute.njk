@@ -1,0 +1,143 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('dashboards.commute.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="/static/vendor/uplot/uPlot.min.css">
+{% endblock %}
+
+{% block body %}
+<main class="dashboard container-fluid py-3 px-3 md:px-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mb-3">
+    <h1 class="h2 mb-0">{{ t('dashboards.commute.title') }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <p class="mb-0 fg-2" id="dash-date"></p>
+      {% include "partials/rotation.njk" %}
+    </div>
+  </header>
+
+  <div class="row g-3" id="panels">
+    <div class="lg:col-6">
+      <div class="card h-100" id="p-today">
+        <div class="card-body">
+          <h2 class="h5 fg-2">{{ t('dashboards.commute.today.heading') }}</h2>
+          <p class="mb-3"><span class="hero-value fs-4xl fw-bold fg-success"></span>
+            <span class="fg-2">{{ t('dashboards.commute.today.savedLabel') }}</span></p>
+          <div class="bars"></div>
+          <ul class="list-unstyled small mt-3 mb-0">
+            <li class="avg"></li>
+            <li class="extra fg-2"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-6">
+      <div class="card h-100" id="p-year">
+        <div class="card-body">
+          <h2 class="h5 fg-2">{{ t('dashboards.commute.year.headingPrefix') }} <span class="year"></span></h2>
+          <p class="mb-3"><span class="hero-value fs-4xl fw-bold fg-success"></span>
+            <span class="fg-2">{{ t('dashboards.commute.today.savedLabel') }}</span></p>
+          <div class="bars"></div>
+          <ul class="list-unstyled small mt-3 mb-0">
+            <li class="avg"></li>
+            <li class="extra fg-2"></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="small fg-2 mt-2 mb-3">
+    <span class="legend-swatch bg-actual"></span> {{ t('dashboards.commute.legend.actual') }}
+    <span class="legend-swatch bg-baseline ms-3"></span> {{ t('dashboards.commute.legend.baseline') }}
+  </p>
+
+  <div class="row g-3">
+    <div class="lg:col-5">
+      <div class="card h-100" id="t-modes">
+        <div class="card-body">
+          <h2 class="h5 fg-2">{{ t('dashboards.commute.modes.headingPrefix') }} <span class="year"></span></h2>
+          <div class="mode-list"></div>
+          <p class="small fg-2 mb-0">
+            <span class="legend-swatch bg-actual"></span> {{ t('dashboards.commute.modes.legendGreen') }}
+            <span class="legend-swatch bg-baseline ms-3"></span> {{ t('dashboards.commute.modes.legendRest') }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="lg:col-7">
+      <div class="row g-3">
+        <div class="sm:col-6 d-flex flex-column gap-3">
+          <div class="card" id="t-distance">
+            <div class="card-body">
+              <h2 class="h6 fg-2">{{ t('dashboards.commute.distance.heading') }}</h2>
+              <p class="tile-value fs-2xl fw-bold mb-1"></p>
+              <p class="tile-text fg-2 mb-0"></p>
+            </div>
+          </div>
+          <div class="card" id="t-human">
+            <div class="card-body">
+              <h2 class="h6 fg-2">{{ t('dashboards.commute.human.heading') }}
+                <small class="fg-2">{{ t('dashboards.commute.human.hint') }}</small></h2>
+              <p class="tile-value fs-2xl fw-bold mb-1"></p>
+              <p class="tile-text fg-2 mb-0"></p>
+            </div>
+          </div>
+        </div>
+        <div class="sm:col-6 d-flex flex-column gap-3">
+          <div class="card" id="t-flights">
+            <div class="card-body">
+              <h2 class="h6 fg-2">{{ t('dashboards.commute.flights.headingPrefix') }}
+                <span class="year"></span> {{ t('dashboards.commute.flights.headingSuffix') }}</h2>
+              <p class="tile-value fs-2xl fw-bold mb-1"></p>
+              <p class="tile-text fg-2 mb-0"></p>
+            </div>
+          </div>
+          <div class="card" id="t-records">
+            <div class="card-body">
+              <h2 class="h6 fg-2">{{ t('dashboards.commute.records.headingPrefix') }} <span class="year"></span></h2>
+              <div class="records"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-3" id="t-trend">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+        <h2 class="h5 fg-2">{{ t('dashboards.commute.trend.headingPrefix') }} <span class="year"></span></h2>
+        <p class="tile-text prev fg-2 mb-0"></p>
+      </div>
+      <div class="trend chart" role="img" aria-label="{{ t('dashboards.commute.trend.headingPrefix') }}"></div>
+    </div>
+  </div>
+
+  <p class="small fg-2 mt-3">
+    {{ t('dashboards.commute.footnotePrefix') }} <span class="min-trips"></span> {{ t('dashboards.commute.footnoteSuffix') }}
+  </p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/json" id="i18n">{{ clientMessages([
+    'dashboards.commute.today.noTrips', 'dashboards.commute.today.capturedOf',
+    'dashboards.commute.today.hiddenNotice', 'dashboards.commute.today.hiddenExtra',
+    'dashboards.commute.year.greenShare', 'dashboards.commute.year.sinceYesterday',
+    'dashboards.commute.avgPerKm', 'dashboards.commute.avgCar',
+    'dashboards.commute.flights.none', 'dashboards.commute.flights.ofFlight',
+    'dashboards.commute.flights.flightSingular', 'dashboards.commute.flights.flightPlural',
+    'dashboards.commute.flights.perPerson',
+    'dashboards.commute.records.none', 'dashboards.commute.records.bestDay',
+    'dashboards.commute.records.streak', 'dashboards.commute.records.day', 'dashboards.commute.records.days',
+    'dashboards.commute.trend.prevYear', 'dashboards.commute.trend.prevYearUnavailable',
+    'dashboards.commute.trend.noData', 'dashboards.commute.trend.xAxis', 'dashboards.commute.trend.yAxis',
+    'dashboards.commute.trend.series', 'dashboards.commute.trend.prevSeries',
+    'dashboards.commute.compare.timesAsFar', 'dashboards.commute.compare.shareAsFar',
+    'dashboards.commute.units.km', 'dashboards.commute.units.kg', 'dashboards.commute.units.t',
+    'dashboards.commute.units.percent',
+    'dashboards.commute.legend.actual', 'dashboards.commute.legend.baseline'
+  ]) }}</script>
+  <script type="module" src="/static/js/dashboard-commute.js"></script>
+{% endblock %}

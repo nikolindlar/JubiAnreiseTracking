@@ -1,0 +1,10 @@
+{#- Reception screen auto-rotation (anreise/app.py's _rotation.html), only active with ?reception. -#}
+{% if rotateSeconds > 0 %}
+  <div class="d-flex align-items-center gap-2 small fg-2">
+    <span>{{ t('dashboards.rotation.prefix', { name: nextName }) }}
+      <strong id="rotate-left">{{ rotateSeconds }}</strong> {{ t('dashboards.rotation.unit') }}</span>
+    <div class="rotate-track"><div class="rotate-bar" id="rotate-bar"></div></div>
+  </div>
+  <script type="application/json" id="rotation-data">{{ json({ seconds: rotateSeconds, nextUrl: nextUrl }) }}</script>
+  <script type="module" src="/static/js/rotation.js"></script>
+{% endif %}

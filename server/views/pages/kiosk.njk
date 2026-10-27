@@ -9,15 +9,15 @@
 {% block body %}
 <main class="container py-4">
   {% if notice %}
-    <div class="alert alert-info" role="alert" id="kiosk-notice">{{ notice }}</div>
+    <div class="alert theme-info" role="alert" id="kiosk-notice">{{ notice }}</div>
   {% endif %}
 
   <section id="step-employee">
     <h1 class="h4 mb-3">{{ t('kiosk.pickName') }}</h1>
     <div class="row g-2">
       {% for employee in employees %}
-        <div class="col-4 col-md-3">
-          <button type="button" class="btn btn-outline-primary w-100 py-3"
+        <div class="col-4 md:col-3">
+          <button type="button" class="btn-outline theme-primary w-100 py-3"
                   data-employee-id="{{ employee.id }}" data-employee-name="{{ employee.name }}">
             {{ employee.name }}
           </button>
@@ -27,13 +27,13 @@
   </section>
 
   <section id="step-mode" class="d-none">
-    <button type="button" class="btn btn-link mb-2 ps-0" id="back-button">← {{ t('kiosk.back') }}</button>
+    <button type="button" class="btn-link mb-2 ps-0" id="back-button">← {{ t('kiosk.back') }}</button>
     <h1 class="h4 mb-3"><span id="mode-employee-name"></span> — {{ t('kiosk.pickMode') }}</h1>
     <div class="row g-2">
       {% for mode in modes %}
-        <div class="col-4 col-md-3">
-          <button type="button" class="btn btn-outline-secondary w-100 py-3" data-mode-id="{{ mode.id }}">
-            <div class="fs-3">{{ mode.icon }}</div>
+        <div class="col-4 md:col-3">
+          <button type="button" class="btn-outline theme-secondary w-100 py-3" data-mode-id="{{ mode.id }}">
+            <div class="fs-xl">{{ mode.icon }}</div>
             <div>{{ mode.label }}</div>
           </button>
         </div>
@@ -42,13 +42,13 @@
   </section>
 
   <section id="step-confirm" class="d-none">
-    <div class="alert alert-success d-flex justify-content-between align-items-center" role="status">
+    <div class="alert theme-success d-flex justify-content-between align-items-center" role="status">
       <span id="confirm-text"></span>
-      <button type="button" class="btn btn-sm btn-outline-danger" id="undo-button"></button>
+      <button type="button" class="btn-outline theme-danger btn-sm" id="undo-button"></button>
     </div>
   </section>
 
-  <div id="outbox-badge" class="position-fixed bottom-0 end-0 m-3 badge text-bg-warning d-none" role="status"></div>
+  <div id="outbox-badge" class="position-fixed bottom-0 end-0 m-3 badge theme-warning d-none" role="status"></div>
 </main>
 {% endblock %}
 

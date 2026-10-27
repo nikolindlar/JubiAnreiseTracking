@@ -10,21 +10,25 @@ describe('app', () => {
   });
   afterAll(() => t.close());
 
-  it('renders the translated home page with the formatted date', async () => {
-    const res = await t.inject({ method: 'GET', url: '/' });
+  it('redirects "/" to the commute dashboard, keeping the query string', async () => {
+    const res = await t.inject({ method: 'GET', url: '/?reception=1' });
+    expect(res.statusCode).toBe(302);
+    expect(res.headers.location).toBe('/dashboard/commute?reception=1');
+  });
+
+  it('renders the translated commute dashboard', async () => {
+    const res = await t.inject({ method: 'GET', url: '/dashboard/commute' });
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('text/html');
     expect(res.body).toContain('<html lang="de"');
     expect(res.body).toContain('Anreise-CO₂-Tracking');
-    expect(res.body).toContain('Donnerstag, 1. Oktober 2026');
-    expect(res.body).toContain('Zeitzone: Europe/Berlin');
-    expect(res.body).toContain('"home.chart.yAxis":"Leistung (kW)"');
+    expect(res.body).toContain('CO₂ unserer Anreise');
   });
 
   it('serves own and vendored assets', async () => {
     for (const [url, type] of [
       ['/static/css/app.css', 'text/css'],
-      ['/static/js/home.js', 'javascript'],
+      ['/static/js/dashboard-commute.js', 'javascript'],
       ['/static/vendor/bootstrap/css/bootstrap.min.css', 'text/css'],
       ['/static/vendor/bootstrap/js/bootstrap.bundle.min.js', 'javascript'],
       ['/static/vendor/uplot/uPlot.esm.js', 'javascript'],
@@ -65,7 +69,7 @@ describe('app', () => {
   });
 
   it('sends a strict CSP that works over plain HTTP', async () => {
-    const res = await t.inject({ method: 'GET', url: '/' });
+    const res = await t.inject({ method: 'GET', url: '/dashboard/commute' });
     const csp = String(res.headers['content-security-policy']);
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("style-src 'self'");

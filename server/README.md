@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 3 (commute core).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 4 (dashboards UI).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -61,3 +61,15 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   (`UndoStore`) live only in memory and carry no name; after a restart a booking can no longer be
   undone, but it is never lost. The kiosk page's outbox (`public/js/kiosk.js`) saves a booking to
   `localStorage` before attempting to send it, for the same reason.
+- **Dashboards and rotation** (`src/dashboards/`). `/`, `/dashboard/anreise`, `/dashboard/verpflegung` and
+  `/ernaehrung` 301-redirect to the new English paths; `rotation.ts` decides the reception screen's next
+  page and countdown, active only with `?reception` (or the legacy `?empfang`) in the URL. The commute
+  dashboard (`views/pages/dashboard-commute.njk`, `public/js/dashboard-commute.js`) polls
+  `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; meals
+  and PV only have placeholder pages until their data layers land in phases 6 and 7.
+- **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
+  `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
+  `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, and there is no
+  `.text-*`/`.bg-*`/`.display-*`/`.card-title` from Bootstrap 5 — use `.fg-*`/`.bg-*` (the new layer/theme
+  scale) and the `.fs-*` step scale instead. Before using a class, grep `node_modules/bootstrap/dist/css/bootstrap.css`
+  for it; nothing else catches a class that silently doesn't exist.

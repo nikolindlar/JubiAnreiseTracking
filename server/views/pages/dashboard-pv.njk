@@ -1,0 +1,20 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('dashboards.pv.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="dashboard container-fluid py-3 px-3 md:px-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mb-3">
+    <h1 class="h2 mb-0">{{ t('dashboards.pv.title') }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      {% include "partials/rotation.njk" %}
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-body">
+      <p class="mb-0 fg-2">{{ t('dashboards.pv.comingSoon') }}</p>
+    </div>
+  </div>
+</main>
+{% endblock %}
