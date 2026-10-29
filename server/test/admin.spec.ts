@@ -480,6 +480,32 @@ describe('admin: users', () => {
     expect((await t.inject({ method: 'GET', url: '/kiosk', cookies: tabletCookies })).statusCode).toBe(302);
   });
 
+  it('applies a role change immediately, even on a still-valid session', async () => {
+    await t.app.get(UsersService).create({ username: 'admin2', password: 'admin2-secret', roles: [Role.Admin], now: t.clock.instant().toString() });
+    const otherCookies = await login(t, 'admin2', 'admin2-secret');
+    expect((await t.inject({ method: 'GET', url: '/admin/export.csv', cookies: otherCookies })).statusCode).toBe(200);
+
+    const other = t.app.get(UsersService).findByUsername('admin2');
+    await t.inject({ method: 'POST', url: `/admin/users/${other?.id}`, cookies, payload: { roles: ['kiosk'], active: '1', _csrf: csrf } });
+
+    expect((await t.inject({ method: 'GET', url: '/admin/export.csv', cookies: otherCookies })).statusCode).toBe(403);
+    expect((await t.inject({ method: 'GET', url: '/admin', cookies: otherCookies })).statusCode).toBe(403);
+  });
+
+  it("logs a user out everywhere on a password reset, but keeps the resetting admin's own session", async () => {
+    await t.app.get(UsersService).create({ username: 'tabletD', password: 'tablet-secret', roles: [Role.Kiosk], now: t.clock.instant().toString() });
+    const tabletCookies = await login(t, 'tabletD', 'tablet-secret');
+    const tablet = t.app.get(UsersService).findByUsername('tabletD');
+    await t.inject({ method: 'POST', url: `/admin/users/${tablet?.id}/reset-password`, cookies, payload: { password: 'new-secret-1', _csrf: csrf } });
+    expect((await t.inject({ method: 'GET', url: '/kiosk', cookies: tabletCookies })).statusCode).toBe(302);
+
+    const otherAdminCookies = await login(t, 'admin', 'admin-secret');
+    const admin = t.app.get(UsersService).findByUsername('admin');
+    await t.inject({ method: 'POST', url: `/admin/users/${admin?.id}/reset-password`, cookies, payload: { password: 'new-secret-2', _csrf: csrf } });
+    expect((await t.inject({ method: 'GET', url: '/admin', cookies })).statusCode).toBe(200);
+    expect((await t.inject({ method: 'GET', url: '/admin', cookies: otherAdminCookies })).statusCode).toBe(302);
+  });
+
   it('revokes one session by device, logging just that device out', async () => {
     await t.app.get(UsersService).create({ username: 'tabletC', password: 'tablet-secret', roles: [Role.Kiosk], now: t.clock.instant().toString() });
     const tabletCookies = await login(t, 'tabletC', 'tablet-secret');

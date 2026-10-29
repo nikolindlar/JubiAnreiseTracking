@@ -1,10 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
+import type { Session } from 'fastify';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
 import { Public } from '../src/auth/public.decorator.js';
 import { RequirePermissions } from '../src/auth/require-permissions.decorator.js';
 import { Permission, Role } from '../src/auth/role.js';
+import { SqliteSessionStore } from '../src/auth/session-store.js';
 import { UsersService } from '../src/auth/users.service.js';
 import { ResponseSchema } from '../src/common/validation/response-schema.decorator.js';
 import { DatabaseService } from '../src/database/database.service.js';
@@ -220,7 +222,7 @@ describe('auth: session lifetimes', () => {
     expect(kioskAfter.statusCode).toBe(200);
   });
 
-  it('keeps a session alive while it is used within the window (sliding expiry)', async () => {
+  it('ends an admin session 12 hours after login, even while it is in use', async () => {
     t = await createTestApp({ controllers: [PermissionTestController] });
     const users = t.app.get(UsersService);
     await users.create({
@@ -231,11 +233,34 @@ describe('auth: session lifetimes', () => {
     });
     const cookies = await login('admin3', 'admin-secret');
 
+    t.clock.advance({ hours: 10 });
+    expect((await t.inject({ method: 'GET', url: '/api/test-auth/export-only', cookies })).statusCode).toBe(200);
+    t.clock.advance({ hours: 2, minutes: 30 });
+    expect((await t.inject({ method: 'GET', url: '/api/test-auth/export-only', cookies })).statusCode).toBe(401);
+  });
+
+  it('keeps a kiosk session alive while it is used within the window (sliding expiry)', async () => {
+    t = await createTestApp();
+    await t.app
+      .get(UsersService)
+      .create({ username: 'tablet-4', password: 'tablet-secret', roles: [Role.Kiosk], now: t.clock.instant().toString() });
+    const cookies = await login('tablet-4', 'tablet-secret');
+
     for (let i = 0; i < 3; i++) {
-      t.clock.advance({ hours: 10 });
-      const res = await t.inject({ method: 'GET', url: '/api/test-auth/export-only', cookies });
-      expect(res.statusCode).toBe(200);
+      t.clock.advance({ hours: 300 * 24 });
+      expect((await t.inject({ method: 'GET', url: '/kiosk', cookies })).statusCode).toBe(200);
     }
+  });
+
+  it('gives an account with kiosk and admin roles the short admin session', async () => {
+    t = await createTestApp();
+    await t.app
+      .get(UsersService)
+      .create({ username: 'both', password: 'both-secret', roles: [Role.Kiosk, Role.Admin], now: t.clock.instant().toString() });
+    const cookies = await login('both', 'both-secret');
+
+    t.clock.advance({ hours: 13 });
+    expect((await t.inject({ method: 'GET', url: '/kiosk', cookies })).statusCode).toBe(302);
   });
 });
 
@@ -263,22 +288,64 @@ describe('auth: redirect target', () => {
     expect(res.headers.location).toBe('/api/test-auth/export-only');
   });
 
-  it('ignores an off-site "next" to prevent an open redirect', async () => {
-    const loginPage = await t.inject({ method: 'GET', url: '/login' });
-    const csrf = /name="_csrf" value="([^"]*)"/.exec(loginPage.body)?.[1] ?? '';
-    const cookie = sessionCookie(loginPage);
-    const res = await t.inject({
-      method: 'POST',
-      url: '/login',
-      cookies: Object.fromEntries(cookie.split('; ').map((part) => part.split('=') as [string, string])),
-      payload: {
-        username: 'admin4',
-        password: 'admin-secret',
-        _csrf: csrf,
-        next: 'https://evil.example/phish',
-      },
-    });
-    expect(res.headers.location).toBe('/admin');
+  // Browsers read "/\x" and "/<tab>/x" as "//x", a different host
+  it.each(['https://evil.example/phish', '//evil.example', '/\\evil.example', '/\t/evil.example', '/\\/evil.example'])(
+    'ignores the off-site "next" %j to prevent an open redirect',
+    async (next) => {
+      const loginPage = await t.inject({ method: 'GET', url: '/login' });
+      const csrf = /name="_csrf" value="([^"]*)"/.exec(loginPage.body)?.[1] ?? '';
+      const cookie = sessionCookie(loginPage);
+      const res = await t.inject({
+        method: 'POST',
+        url: '/login',
+        cookies: Object.fromEntries(cookie.split('; ').map((part) => part.split('=') as [string, string])),
+        payload: { username: 'admin4', password: 'admin-secret', _csrf: csrf, next },
+      });
+      expect(res.headers.location).toBe('/admin');
+    },
+  );
+});
+
+describe('auth: session store', () => {
+  let t: TestApp;
+  let store: SqliteSessionStore;
+
+  beforeAll(async () => {
+    t = await createTestApp();
+    store = t.app.get(SqliteSessionStore);
+  });
+  afterAll(() => t.close());
+
+  // No userId: sessions.user_id references users, and these tests need no account
+  function session(generation: string, deviceLabel = ''): Session {
+    return {
+      deviceLabel,
+      cookie: { originalMaxAge: 60_000 },
+      __fastifySessionMetadata: { generation },
+    } as unknown as Session;
+  }
+
+  function compareAndSet(storeId: string, expectedGeneration: string, data: Session): Promise<unknown> {
+    return new Promise((resolve) => store.compareAndSet(storeId, expectedGeneration, data, (error) => resolve(error)));
+  }
+
+  function exists(storeId: string): Promise<boolean> {
+    return new Promise((resolve) => store.get(storeId, (_error, data) => resolve(Boolean(data))));
+  }
+
+  it('does not bring back a session that was destroyed while a request was in flight', async () => {
+    await new Promise((resolve) => store.set('s1', session('s1'), resolve));
+    await new Promise((resolve) => store.destroy('s1', resolve));
+
+    expect(await compareAndSet('s1', 's1', session('s1'))).toMatchObject({ code: 'ENOENT' });
+    expect(await exists('s1')).toBe(false);
+  });
+
+  it('refuses to overwrite a session that was regenerated in the meantime', async () => {
+    await new Promise((resolve) => store.set('s2', session('gen-2'), resolve));
+
+    expect(await compareAndSet('s2', 'gen-1', session('gen-1', 'stale request'))).toMatchObject({ code: 'ENOENT' });
+    expect(await compareAndSet('s2', 'gen-2', session('gen-2'))).toBeUndefined();
   });
 });
 
