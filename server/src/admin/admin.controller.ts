@@ -14,6 +14,7 @@ import { fieldLabels, MEAL_PLAN_FIELDS, summarize } from '../meals/meal-fields.j
 import { monthLabel } from '../meals/meal-plan-messages.js';
 import { MealPlanService } from '../meals/meal-plan.service.js';
 import { formatWallTime, summaryView, toSummaryView } from '../meals/meal-plan-views.js';
+import { PvService } from '../pv/pv.service.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { ModesService } from './modes.service.js';
 
@@ -106,6 +107,7 @@ const adminViewModel = z.strictObject({
   users: z.array(userView),
   mealFields: z.array(z.string()),
   mealImports: z.array(mealImportView),
+  pvStatus: z.strictObject({ last: z.string(), fresh: z.boolean(), error: z.string(), running: z.boolean() }),
 });
 type AdminViewModel = z.output<typeof adminViewModel>;
 
@@ -120,6 +122,7 @@ export class AdminController {
     private readonly sessions: SqliteSessionStore,
     private readonly clock: ClockService,
     private readonly mealPlans: MealPlanService,
+    private readonly pv: PvService,
   ) {}
 
   /** "" stays "" (not self-added / never logged in); otherwise an Instant formatted for display. */
@@ -225,6 +228,17 @@ export class AdminController {
             filename: imported.filename,
           }))
         : [],
+      pvStatus: permissions.pv ? this.pvStatusView(request) : { last: '', fresh: false, error: '', running: false },
+    };
+  }
+
+  private pvStatusView(request: FastifyRequest): AdminViewModel['pvStatus'] {
+    const status = this.pv.status();
+    return {
+      last: status.last ? this.formatInstant(request, status.last.toString()) : '',
+      fresh: status.fresh,
+      error: status.error ?? '',
+      running: status.running,
     };
   }
 }

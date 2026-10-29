@@ -14,7 +14,7 @@ const updateBody = z.object({
   pvEvKwhPer100km: decimalInput.pipe(z.number().min(0)).default(18),
 });
 
-/** PV settings section of /admin (anreise/app.py's /verwaltung/pv); the collector itself is phase 7. */
+/** PV settings section of /admin (anreise/app.py's /verwaltung/pv); the collector re-reads them on every poll. */
 @Controller('admin/pv')
 @RequirePermissions(Permission.PvManage)
 @UseGuards(CsrfGuard)

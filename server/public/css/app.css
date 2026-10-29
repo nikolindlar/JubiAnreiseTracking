@@ -121,3 +121,12 @@ main.dashboard {
 .meal-input {
   width: 4.5em;
 }
+
+/* PV dashboard: generation (yellow, like the chart) and the house's consumption. */
+.bg-pv {
+  background-color: var(--bs-warning-bg);
+}
+
+.bg-load {
+  background-color: var(--bs-gray-500);
+}

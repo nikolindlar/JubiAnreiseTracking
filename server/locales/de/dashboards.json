@@ -130,6 +130,59 @@
   "pv": {
     "name": "PV-Dashboard",
     "title": "Sonnenstrom von unserem Dach",
-    "comingSoon": "Diese Ansicht folgt, sobald die PV-Anlage angebunden ist."
+    "demoBadge": "Demo-Daten",
+    "off": {
+      "heading": "Die PV-Anlage ist noch nicht angebunden",
+      "text": "Sobald die IP-Adresse des Wechselrichters in der Verwaltung eingetragen ist, erscheinen hier die Werte."
+    },
+    "now": {
+      "heading": "Jetzt",
+      "pvLabel": "Sonnenstrom",
+      "load": "Verbrauch im Haus",
+      "export": "Ins Netz eingespeist",
+      "import": "Aus dem Netz bezogen",
+      "solarShare": "Anteil Sonnenstrom am Verbrauch",
+      "noData": "Keine aktuellen Daten vom Wechselrichter",
+      "noDataSince": "Keine aktuellen Daten vom Wechselrichter (zuletzt {{time}} Uhr)"
+    },
+    "today": {
+      "heading": "Heute",
+      "legendPv": "Erzeugung",
+      "legendLoad": "Verbrauch im Haus",
+      "noData": "Noch keine Werte für heute",
+      "facts": "Erzeugt <strong>{{pv}}</strong> · selbst genutzt <strong>{{selfUse}}</strong> · eingespeist <strong>{{export}}</strong> · Spitze <strong>{{peak}}</strong>",
+      "yAxis": "kW",
+      "chartLabel": "Erzeugung und Verbrauch heute"
+    },
+    "year": {
+      "generatedPrefix": "Erzeugt",
+      "evRange": "reicht für <strong>{{km}} km</strong> mit dem E-Auto",
+      "specificYield": "{{value}} kWh/kWp",
+      "co2Prefix": "Vermiedenes CO₂",
+      "flightsMany": "so viel wie <strong>{{count}} Flüge {{label}}</strong>",
+      "flightsOne": "so viel wie <strong>1 Flug {{label}}</strong>",
+      "flightShare": "so viel wie <strong>{{percent}} eines Flugs {{label}}</strong>",
+      "selfUseHeading": "Selbst genutzt",
+      "selfUse": "des Solarstroms nutzt das Haus selbst · <strong>{{autarky}}</strong> unseres Stroms kommt vom Dach",
+      "gridPrefix": "Stromnetz",
+      "grid": "ins Netz eingespeist · <strong>{{import}}</strong> bezogen"
+    },
+    "months": {
+      "headingPrefix": "Erzeugung je Monat",
+      "noData": "Noch keine Daten",
+      "series": "{{year}} in kWh",
+      "prevSeries": "Vorjahr",
+      "yAxis": "kWh",
+      "chartLabel": "Erzeugung je Monat"
+    },
+    "footnote": "Daten: Fronius-Wechselrichter und Smart Meter, Abfrage jede Minute. Vermiedenes CO₂ = erzeugter Solarstrom × {{co2}} g CO₂/kWh (Umweltbundesamt, deutscher Strommix 2025, erste Schätzung). E-Auto: Annahme {{ev}} kWh/100 km. Flüge: einfache Strecke ab München (Näherung).",
+    "units": {
+      "kw": "{{value}} kW",
+      "kwh": "{{value}} kWh",
+      "mwh": "{{value}} MWh",
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
+    }
   }
 }

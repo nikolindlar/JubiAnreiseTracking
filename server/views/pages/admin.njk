@@ -286,7 +286,11 @@
         <input class="form-control" name="pvSource" value="{{ settings.pvSource }}" placeholder="{{ t('admin.pv.sourcePlaceholder') }}" size="22"></label>
       <p class="fg-2 mb-0">{{ t('admin.pv.statusLabel') }}
         {% if not settings.pvSource %}{{ t('admin.pv.statusNotConfigured') }}
-        {% else %}{{ t('admin.pv.statusConfigured') }}{% endif %}</p>
+        {% elif pvStatus.fresh %}<strong>{{ t('admin.pv.statusConnected') }}</strong>{{ t('admin.pv.lastPoll', { time: pvStatus.last }) }}
+        {% elif pvStatus.last %}<span class="fg-danger">{{ t('admin.pv.statusStale') }}</span>{{ t('admin.pv.lastSuccessfulPoll', { time: pvStatus.last }) }}
+        {% else %}<span class="fg-danger">{{ t('admin.pv.statusNoData') }}</span>{% endif %}
+        {% if settings.pvSource and not pvStatus.running %}<br><span class="fg-2">{{ t('admin.pv.collectorOff') }}</span>{% endif %}
+        {% if pvStatus.error %}<br><span class="fg-danger">{{ t('admin.pv.error', { error: pvStatus.error }) }}</span>{% endif %}</p>
       <label class="form-label">{{ t('admin.pv.kwpLabel') }}
         <input class="form-control d-inline-block w-auto" name="pvKwp" value="{{ settings.pvKwp }}" inputmode="decimal" size="6"></label>
       <label class="form-label">{{ t('admin.pv.co2Label') }}

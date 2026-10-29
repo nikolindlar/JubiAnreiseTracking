@@ -153,18 +153,21 @@ function renderRecords(records) {
   el.append(best, streak);
 }
 
-let lastTrend = null;
+/** The trend chart is replaced on every poll; one ResizeObserver keeps the current one sized. */
+let trendChart = null;
+let trendObserver = null;
 
 function monthLabel(month, short) {
   return new Intl.DateTimeFormat(locale, { month: short ? 'short' : 'long' }).format(new Date(2000, month - 1, 1));
 }
 
 function renderTrend(monthly, prevYearAvg) {
-  lastTrend = [monthly, prevYearAvg];
   const container = document.querySelector('#t-trend .trend');
+  trendChart?.destroy();
+  trendChart = null;
+  container.replaceChildren();
   const known = monthly.filter((m) => m.avgGPerKm !== null);
   if (known.length === 0) {
-    container.replaceChildren();
     const empty = document.createElement('p');
     empty.className = 'tile-text fg-2 mb-0';
     empty.textContent = t('dashboards.commute.trend.noData');
@@ -198,7 +201,7 @@ function renderTrend(monthly, prevYearAvg) {
   }
 
   const size = () => ({ width: container.clientWidth, height: 220 });
-  const chart = new uPlot(
+  trendChart = new uPlot(
     {
       ...size(),
       scales: { x: { time: false, range: [0.5, 12.5] } },
@@ -216,14 +219,12 @@ function renderTrend(monthly, prevYearAvg) {
     data,
     container,
   );
-  new ResizeObserver(() => chart.setSize(size())).observe(container);
+  if (!trendObserver) {
+    trendObserver = new ResizeObserver(() => trendChart?.setSize(size()));
+    trendObserver.observe(container);
+  }
 }
 
-window.addEventListener('resize', () => {
-  if (lastTrend) {
-    renderTrend(...lastTrend);
-  }
-});
 
 function render(d) {
   const day = Temporal.PlainDate.from(d.date).toLocaleString(locale, {

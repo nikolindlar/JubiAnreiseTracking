@@ -2,19 +2,119 @@
 
 {% block title %}{{ t('dashboards.pv.title') }} · {{ t('common.appName') }}{% endblock %}
 
+{% block head %}
+  <link rel="stylesheet" href="/static/vendor/uplot/uPlot.min.css">
+{% endblock %}
+
 {% block body %}
 <main class="dashboard container-fluid py-3 px-3 md:px-4">
   <header class="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mb-3">
-    <h1 class="h2 mb-0">{{ t('dashboards.pv.title') }}</h1>
+    <h1 class="h2 mb-0">{{ t('dashboards.pv.title') }}
+      <span class="badge theme-warning align-middle fs-sm" id="demo-badge" hidden>{{ t('dashboards.pv.demoBadge') }}</span></h1>
     <div class="d-flex flex-wrap align-items-center gap-3">
+      <p class="mb-0 fg-2" id="dash-date"></p>
       {% include "partials/rotation.njk" %}
     </div>
   </header>
 
-  <div class="card">
+  <div class="card" id="pv-off" hidden>
     <div class="card-body">
-      <p class="mb-0 fg-2">{{ t('dashboards.pv.comingSoon') }}</p>
+      <h2 class="h5">{{ t('dashboards.pv.off.heading') }}</h2>
+      <p class="mb-0 fg-2">{{ t('dashboards.pv.off.text') }}</p>
     </div>
   </div>
+
+  <div id="pv-on" hidden>
+    <div class="row g-3">
+      <div class="lg:col-4">
+        <div class="card h-100" id="pv-now">
+          <div class="card-body">
+            <h2 class="h5 fg-2">{{ t('dashboards.pv.now.heading') }}</h2>
+            <p class="mb-3"><span class="fs-4xl fw-bold fg-warning" id="now-pv">–</span>
+              <span class="fg-2">{{ t('dashboards.pv.now.pvLabel') }}</span></p>
+            <ul class="list-group" id="now-flow"></ul>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-8">
+        <div class="card h-100" id="pv-today">
+          <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+              <h2 class="h5 fg-2">{{ t('dashboards.pv.today.heading') }}</h2>
+              <p class="small fg-2 mb-0">
+                <span class="legend-swatch bg-pv"></span> {{ t('dashboards.pv.today.legendPv') }}
+                <span class="legend-swatch bg-load ms-3"></span> {{ t('dashboards.pv.today.legendLoad') }}
+              </p>
+            </div>
+            <div class="chart" id="today-curve" role="img" aria-label="{{ t('dashboards.pv.today.chartLabel') }}"></div>
+            <p class="mt-2 mb-0" id="today-facts"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-0">
+      <div class="sm:col-6 lg:col-3">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6 fg-2">{{ t('dashboards.pv.year.generatedPrefix') }} <span class="year"></span></h2>
+          <p class="fs-2xl fw-bold mb-1" id="y-pv"></p>
+          <p class="fg-2 mb-0" id="y-pv-text"></p>
+        </div></div>
+      </div>
+      <div class="sm:col-6 lg:col-3">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6 fg-2">{{ t('dashboards.pv.year.co2Prefix') }} <span class="year"></span></h2>
+          <p class="fs-2xl fw-bold mb-1" id="y-co2"></p>
+          <p class="fg-2 mb-0" id="y-co2-text"></p>
+        </div></div>
+      </div>
+      <div class="sm:col-6 lg:col-3">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6 fg-2">{{ t('dashboards.pv.year.selfUseHeading') }}</h2>
+          <p class="fs-2xl fw-bold mb-1" id="y-self"></p>
+          <p class="fg-2 mb-0" id="y-self-text"></p>
+        </div></div>
+      </div>
+      <div class="sm:col-6 lg:col-3">
+        <div class="card h-100"><div class="card-body">
+          <h2 class="h6 fg-2">{{ t('dashboards.pv.year.gridPrefix') }} <span class="year"></span></h2>
+          <p class="fs-2xl fw-bold mb-1" id="y-export"></p>
+          <p class="fg-2 mb-0" id="y-export-text"></p>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+          <h2 class="h5 fg-2">{{ t('dashboards.pv.months.headingPrefix') }} <span class="year"></span></h2>
+          <p class="small fg-2 mb-0">
+            <span class="legend-swatch bg-pv"></span> <span id="month-series"></span>
+            <span id="month-prev-legend" hidden><span class="legend-swatch bg-baseline ms-3"></span> {{ t('dashboards.pv.months.prevSeries') }}</span>
+          </p>
+        </div>
+        <div class="chart" id="months" role="img" aria-label="{{ t('dashboards.pv.months.chartLabel') }}"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="small fg-2 mt-3" id="footnote"></p>
 </main>
+{% endblock %}
+
+{% block scripts %}
+  <script type="application/json" id="i18n">{{ clientMessages([
+    'dashboards.pv.now.load', 'dashboards.pv.now.export', 'dashboards.pv.now.import', 'dashboards.pv.now.solarShare',
+    'dashboards.pv.now.noData', 'dashboards.pv.now.noDataSince',
+    'dashboards.pv.today.noData', 'dashboards.pv.today.facts', 'dashboards.pv.today.yAxis',
+    'dashboards.pv.today.legendPv', 'dashboards.pv.today.legendLoad',
+    'dashboards.pv.year.evRange', 'dashboards.pv.year.specificYield', 'dashboards.pv.year.flightsMany',
+    'dashboards.pv.year.flightsOne', 'dashboards.pv.year.flightShare', 'dashboards.pv.year.selfUse',
+    'dashboards.pv.year.grid',
+    'dashboards.pv.months.noData', 'dashboards.pv.months.series', 'dashboards.pv.months.prevSeries',
+    'dashboards.pv.months.yAxis', 'dashboards.pv.footnote',
+    'dashboards.pv.units.kw', 'dashboards.pv.units.kwh', 'dashboards.pv.units.mwh', 'dashboards.pv.units.kg',
+    'dashboards.pv.units.t', 'dashboards.pv.units.percent'
+  ]) }}</script>
+  <script type="module" src="/static/js/dashboard-pv.js"></script>
 {% endblock %}

@@ -126,3 +126,32 @@ export const dailyTotals = sqliteTable(
   },
   (table) => [primaryKey({ columns: [table.day, table.modeId] })],
 );
+
+export const pvDaily = sqliteTable('pv_daily', {
+  /** YYYY-MM-DD, local day in ANREISE_TIMEZONE */
+  day: text('day').primaryKey(),
+  pvWh: real('pv_wh').notNull().default(0),
+  importWh: real('import_wh').notNull().default(0),
+  exportWh: real('export_wh').notNull().default(0),
+  peakW: real('peak_w').notNull().default(0),
+});
+
+export const pvSamples = sqliteTable('pv_samples', {
+  /** Epoch seconds */
+  ts: integer('ts').primaryKey(),
+  pvW: real('pv_w'),
+  loadW: real('load_w'),
+  /** + from the grid, - into the grid */
+  gridW: real('grid_w'),
+});
+
+/** The last poll (single row, id = 1), so counting continues after a restart. */
+export const pvState = sqliteTable('pv_state', {
+  id: integer('id').primaryKey(),
+  ts: integer('ts'),
+  pvW: real('pv_w'),
+  gridW: real('grid_w'),
+  pvTotalWh: real('pv_total_wh'),
+  importTotalWh: real('import_total_wh'),
+  exportTotalWh: real('export_total_wh'),
+});

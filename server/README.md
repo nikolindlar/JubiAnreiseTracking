@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 6 (meal plan).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 7 (PV).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -25,7 +25,7 @@ In `pnpm dev`, changes in `src/` recompile and restart, and templates in `views/
 
 Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_HOST`, `ANREISE_PORT`,
 `ANREISE_TIMEZONE`, `ANREISE_DB`, `NODE_ENV`, `ANREISE_SESSION_SECRET` (otherwise a `secret_key` file is
-created next to the database, same as the Flask app), `ANREISE_ADMIN_USERNAME` (default `admin`) and
+created next to the database, same as the Flask app), `ANREISE_PV_COLLECTOR` (default on), `ANREISE_PV_INTERVAL_SECONDS`, `ANREISE_ADMIN_USERNAME` (default `admin`) and
 `ANREISE_ADMIN_PASSWORD`, which together create the first admin user on an empty database. Once at least
 one user exists, further accounts (including one per tablet, role `kiosk`) are created with
 `pnpm user:create` or the admin Users page (`/admin`, `users:manage`).
@@ -66,8 +66,8 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   page and countdown, active only with `?reception` (or the legacy `?empfang`) in the URL. The commute
   dashboard (`views/pages/dashboard-commute.njk`, `public/js/dashboard-commute.js`) polls
   `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; the meals
-  dashboard (`dashboard-meals.js`) polls `GET /api/dashboard/meals`. PV only has a placeholder page until
-  phase 7.
+  dashboard (`dashboard-meals.js`) polls `GET /api/dashboard/meals`, the PV dashboard (`dashboard-pv.js`)
+  `GET /api/dashboard/pv` (uPlot curve of today and monthly bars).
 - **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
   `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
   `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, checkboxes are `.check` (not
@@ -100,3 +100,11 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   format so a rollback still reads them. `nutrition.ts` is the pure port of `db.py`'s `nutrition()`. Multipart
   fields are attached to the body as plain values (`app.factory.ts`), so `@Body({ schema })` and the CSRF check
   work as for urlencoded forms. Housekeeping (`mealPlan:manage`) sees only this section of `/admin`.
+- **PV** (`src/pv/`). `PvCollector` polls the source from the `pv_source` setting (inverter host, `demo`, or
+  empty = off) every `ANREISE_PV_INTERVAL_SECONDS` (default 60) via `@nestjs/schedule`; it re-reads the setting on
+  every poll and never runs under `NODE_ENV=test` or with `ANREISE_PV_COLLECTOR=0` (tests call `poll()`
+  directly). `pv-recorder.ts` ports `pv.py`'s `record()`: energy from counter deltas, otherwise from power
+  integrated over gaps up to 15 minutes; samples are kept 3 days. Days and today's curve use the local day
+  in `ANREISE_TIMEZONE` (a DST day is 23 or 25 hours). The `pv_*` tables are `pv.py`'s schema unchanged
+  (`0002_pv.sql`). Note that better-sqlite3 binds JS numbers as REAL, so integer arithmetic on bound parameters
+  in SQL needs a `CAST(? AS INTEGER)`.
