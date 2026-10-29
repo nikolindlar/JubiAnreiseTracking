@@ -1,24 +1,48 @@
-import { Body, Controller, Get, Post, Query, Redirect, Render, Res, UseGuards } from '@nestjs/common';
-import type { FastifyReply, FastifyRequest } from 'fastify';
-import { z } from 'zod';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Redirect,
+  Render,
+  Res,
+  UseGuards,
+} from "@nestjs/common";
+import type { FastifyReply, FastifyRequest } from "fastify";
+import { z } from "zod";
 
-import { ClockService } from '../common/clock/clock.service.js';
-import { ResponseSchema } from '../common/validation/response-schema.decorator.js';
-import { CsrfGuard } from './csrf.guard.js';
-import { LoginRateLimitGuard } from './login-rate-limit.guard.js';
-import { Public } from './public.decorator.js';
-import { RequirePermissions } from './require-permissions.decorator.js';
-import { landingPage, Role } from './role.js';
-import { KIOSK_SESSION_MS, TWELVE_HOURS_MS } from './auth.fastify.js';
-import { UsersService } from './users.service.js';
+import { minutes, seconds, Throttle } from "@nestjs/throttler";
+import { ClockService } from "../common/clock/clock.service.js";
+import { ResponseSchema } from "../common/validation/response-schema.decorator.js";
+import { isKioskOnly, KIOSK_SESSION_MS, TWELVE_HOURS_MS } from "./auth.fastify.js";
+import { CsrfGuard } from "./csrf.guard.js";
+import { Public } from "./public.decorator.js";
+import { RequirePermissions } from "./require-permissions.decorator.js";
+import { landingPage } from "./role.js";
+import { UsersService } from "./users.service.js";
 
-/** Only an in-app relative path is a safe redirect target; anything else is an open-redirect risk. */
+const SAME_ORIGIN = "http://app.invalid";
+
+/**
+ * Only an in-app path is a safe redirect target; anything else is an open-redirect risk. Resolved with the
+ * URL parser, like a browser would: it reads "/\evil.example" or "/<tab>/evil.example" as "//evil.example".
+ * Returns the normalized path, so no backslash or control character reaches the Location header.
+ */
 function safeNext(next: string): string | undefined {
-  return next.startsWith('/') && !next.startsWith('//') ? next : undefined;
+  if (!next.startsWith("/")) {
+    return undefined;
+  }
+  try {
+    const url = new URL(next, SAME_ORIGIN);
+    return url.origin === SAME_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 const loginQuery = z.object({
-  next: z.string().optional().default(''),
+  next: z.string().optional().default(""),
   error: z.string().optional(),
 });
 
@@ -32,7 +56,7 @@ type LoginViewModel = z.output<typeof loginViewModel>;
 const loginBody = z.object({
   username: z.string().min(1),
   password: z.string().min(1),
-  next: z.string().optional().default(''),
+  next: z.string().optional().default(""),
 });
 
 @Controller()
@@ -42,21 +66,39 @@ export class AuthController {
     private readonly clock: ClockService,
   ) {}
 
-  @Get('/login')
+  @Get("/login")
   @Public()
-  @Render('pages/login')
+  @Render("pages/login")
   @ResponseSchema(loginViewModel)
   loginPage(
     @Query({ schema: loginQuery }) query: z.output<typeof loginQuery>,
     @Res({ passthrough: true }) reply: FastifyReply,
   ): LoginViewModel {
-    return { csrf: reply.generateCsrf(), next: query.next, invalidCredentials: query.error === '1' };
+    return {
+      csrf: reply.generateCsrf(),
+      next: query.next,
+      invalidCredentials: query.error === "1",
+    };
   }
 
-  @Post('/login')
+  @Post("/login")
   @Public()
-  @UseGuards(LoginRateLimitGuard, CsrfGuard)
-  @Redirect('/login')
+  @Throttle({
+    short: {
+      ttl: seconds(3),
+      limit: 1,
+    },
+    medium: {
+      ttl: minutes(5),
+      limit: 5,
+    },
+    long: {
+      ttl: minutes(30),
+      limit: 10,
+    },
+  })
+  @UseGuards(CsrfGuard)
+  @Redirect("/login")
   async login(
     @Body({ schema: loginBody }) body: z.output<typeof loginBody>,
     @Res({ passthrough: true }) reply: FastifyReply,
@@ -67,23 +109,26 @@ export class AuthController {
       return { url: `/login?error=1&next=${encodeURIComponent(body.next)}` };
     }
     await request.session.regenerate();
-    const roles = [...user.roles];
+    const now = this.clock.instant().toString();
+    // No roles in the session: the PermissionsGuard reads them from the database on every request
     request.session.userId = user.id;
     request.session.username = user.username;
-    request.session.roles = roles;
-    request.session.deviceLabel = String(request.headers['user-agent'] ?? '').slice(0, 120);
-    request.session.options({ maxAge: roles.includes(Role.Kiosk) ? KIOSK_SESSION_MS : TWELVE_HOURS_MS });
-    this.users.recordLogin(user.id, this.clock.instant().toString());
-    return { url: safeNext(body.next) ?? landingPage(roles) };
+    request.session.loginAt = now;
+    request.session.deviceLabel = String(request.headers["user-agent"] ?? "").slice(0, 120);
+    request.session.options({
+      maxAge: isKioskOnly(user.roles) ? KIOSK_SESSION_MS : TWELVE_HOURS_MS,
+    });
+    this.users.recordLogin(user.id, now);
+    return { url: safeNext(body.next) ?? landingPage(user.roles) };
   }
 
-  @Post('/logout')
+  @Post("/logout")
   @RequirePermissions()
   @UseGuards(CsrfGuard)
-  @Redirect('/login')
+  @Redirect("/login")
   async logout(@Res({ passthrough: true }) reply: FastifyReply): Promise<{ url: string }> {
     const request = reply.request as FastifyRequest;
     await request.session.destroy();
-    return { url: '/login' };
+    return { url: "/login" };
   }
 }

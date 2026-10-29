@@ -4,3 +4,4 @@ secret_key
 .pytest_cache/
 server/anreise.sqlite3-shm
 server/anreise.sqlite3-wal
+node_modules
