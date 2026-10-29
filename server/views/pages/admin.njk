@@ -151,6 +151,58 @@
   </section>
   {% endif %}
 
+  {% if permissions.mealPlan %}
+  <section class="mb-5" id="essensplan">
+    <h2 class="h4">{{ t('admin.mealPlan.heading') }}</h2>
+    <p class="fg-2">{{ t('admin.mealPlan.hint') }}</p>
+    <form method="post" action="/admin/meal-plans" enctype="multipart/form-data" class="d-flex flex-wrap align-items-end gap-2 mb-3">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label class="form-label mb-0">{{ t('admin.mealPlan.fileLabel') }}
+        <input class="form-control" type="file" name="plan" required
+               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+      <button class="btn-solid theme-primary" type="submit">{{ t('admin.mealPlan.upload') }}</button>
+    </form>
+    {% if mealImports.length %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr>
+          <th>{{ t('mealPlan.monthHeader') }}</th>
+          <th></th>
+          {% for name in mealFields %}<th class="text-end">{{ name }}</th>{% endfor %}
+          <th class="text-end">{{ t('mealPlan.mealsHeader') }}</th>
+          <th>{{ t('admin.mealPlan.importedHeader') }}</th>
+          <th>{{ t('admin.mealPlan.correctedHeader') }}</th>
+          <th></th>
+          <th>{{ t('admin.mealPlan.fileHeader') }}</th>
+        </tr></thead>
+        <tbody>
+        {% for m in mealImports %}
+          <tr>
+            <td class="text-nowrap">{{ m.label }}</td>
+            <td><a href="/admin/meal-plans/{{ m.month }}">{{ t('admin.mealPlan.edit') }}</a></td>
+            {% for value in m.summary.values %}<td class="text-end">{{ fmtNumber(value) }}</td>{% endfor %}
+            <td class="text-end"><strong>{{ fmtNumber(m.summary.meals) }}</strong></td>
+            <td class="text-nowrap">{{ m.importedAt }}</td>
+            <td class="text-nowrap">{{ m.correctedAt }}</td>
+            <td>
+              <form method="post" action="/admin/meal-plans/{{ m.month }}/delete">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <button class="btn-outline theme-danger btn-sm" type="submit"
+                        data-confirm="{{ t('admin.mealPlan.deleteConfirm', { month: m.label }) }}">{{ t('admin.mealPlan.delete') }}</button>
+              </form>
+            </td>
+            <td class="fg-2 small">{{ m.filename }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="fg-2">{{ t('admin.mealPlan.none') }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
   {% if permissions.settings %}
   <section class="mb-5" id="einstellungen">
     <h2 class="h4">{{ t('admin.settings.heading') }}</h2>

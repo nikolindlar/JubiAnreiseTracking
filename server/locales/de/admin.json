@@ -101,6 +101,19 @@
     "evLabel": "kWh pro 100 km E-Auto (für den Vergleich „reicht für … km“)",
     "save": "Speichern"
   },
+  "mealPlan": {
+    "heading": "Essensplan (Verpflegung)",
+    "hint": "Den Hauswirtschafts-Monatsplan unverändert als Excel-Datei (.xlsx) hochladen, auch mit mehreren Monaten als Blätter. Vor dem Speichern erscheint eine Vorschau zur Kontrolle. Einzelne Werte lassen sich danach unter „Korrigieren“ ändern. Ein erneuter Upload desselben Monats ersetzt ihn vollständig, einschließlich der Korrekturen. Monate ohne Essensplan rechnet das Dashboard mit den Pauschalwerten der Einstellungen.",
+    "fileLabel": "Excel-Datei",
+    "upload": "Hochladen und prüfen",
+    "none": "Noch kein Essensplan importiert.",
+    "importedHeader": "Importiert",
+    "correctedHeader": "Korrigiert",
+    "fileHeader": "Datei",
+    "edit": "Korrigieren",
+    "delete": "Löschen",
+    "deleteConfirm": "Essensplan {{month}} löschen? Der Monat wird dann wieder pauschal gerechnet."
+  },
   "users": {
     "heading": "Benutzerkonten",
     "hint": "Konten für Verwaltung, Hauswirtschaft und je ein Konto pro Tablet (Erfassung). Mitarbeitende, die nur anreisen, brauchen kein Konto.",

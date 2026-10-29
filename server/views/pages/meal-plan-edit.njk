@@ -1,0 +1,52 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('mealPlan.edit.title', { month: label }) }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="container-fluid py-3 px-3 md:px-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0">{{ t('mealPlan.edit.title', { month: label }) }}</h1>
+    <nav><a href="/admin#essensplan">{{ t('mealPlan.backToAdmin') }}</a></nav>
+  </header>
+
+  <p class="fg-2">{{ t('mealPlan.edit.importedFrom', { filename: filename }) }}
+    {% if correctedInfo %}{{ correctedInfo }}{% endif %}
+    {{ t('mealPlan.edit.hint') }}</p>
+  {% if error %}<div class="alert theme-danger">{{ error }}</div>{% endif %}
+  {% if message %}<div class="alert theme-success">{{ message }}</div>{% endif %}
+  {% if warnings.length %}
+  <div class="alert theme-warning">
+    <p class="mb-1">{{ t('mealPlan.edit.warningsIntro') }}</p>
+    <ul class="mb-0">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/admin/meal-plans/{{ month }}">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <p><button class="btn-solid theme-primary" type="submit">{{ t('mealPlan.edit.save') }}</button></p>
+    <div class="table-responsive meal-days">
+      <table class="table table-sm align-middle">
+        <thead class="sticky-top"><tr>
+          <th>{{ t('mealPlan.dayHeader') }}</th>
+          {% for f in fields %}<th>{{ f.label }}</th>{% endfor %}
+        </tr></thead>
+        <tbody>
+        {% for r in rows %}
+          <tr class="{{ 'weekend' if r.weekend }}">
+            <td class="text-nowrap">{{ r.label }}</td>
+            {% for i in r.inputs %}
+            <td><input class="form-control form-control-sm meal-input" name="{{ i.name }}" value="{{ i.value }}" inputmode="numeric" size="4" aria-label="{{ i.ariaLabel }}"></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot><tr>
+          <th>{{ t('mealPlan.sumHeader') }}</th>
+          {% for value in sums %}<th>{{ fmtNumber(value) }}</th>{% endfor %}
+        </tr></tfoot>
+      </table>
+    </div>
+    <p><button class="btn-solid theme-primary" type="submit">{{ t('mealPlan.edit.save') }}</button></p>
+  </form>
+</main>
+{% endblock %}

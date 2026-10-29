@@ -40,7 +40,7 @@ describe('admin: role access', () => {
     expect(res.headers.location).toContain('/login');
   });
 
-  it('lets an admin in (full page) and a housekeeper in (mealPlan:manage is an admin permission too, but no sections exist for it yet)', async () => {
+  it('lets an admin in (full page) and a housekeeper in (meal plan section only)', async () => {
     const adminCookies = await login(t, 'admin', 'admin-secret');
     const adminPage = await t.inject({ method: 'GET', url: '/admin', cookies: adminCookies });
     expect(adminPage.statusCode).toBe(200);
@@ -49,6 +49,7 @@ describe('admin: role access', () => {
     const houseCookies = await login(t, 'housekeeper', 'house-secret');
     const housePage = await t.inject({ method: 'GET', url: '/admin', cookies: houseCookies });
     expect(housePage.statusCode).toBe(200);
+    expect(housePage.body).toContain('id="essensplan"');
     expect(housePage.body).not.toContain('id="mitarbeitende"');
   });
 
@@ -58,7 +59,7 @@ describe('admin: role access', () => {
     expect((await t.inject({ method: 'GET', url: '/admin', cookies })).statusCode).toBe(403);
   });
 
-  it('denies a housekeeper employees:manage specifically, even once mealPlan:manage exists', async () => {
+  it('denies a housekeeper employees:manage specifically', async () => {
     const cookies = await login(t, 'housekeeper', 'house-secret');
     const csrf = await csrfFor(t, cookies);
     const res = await t.inject({

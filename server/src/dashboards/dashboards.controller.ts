@@ -40,9 +40,10 @@ function pageName(req: FastifyRequest, page: DashboardPage): string {
 
 /**
  * Public dashboard pages (anreise/app.py's dashboard_travel/dashboard_meals/dashboard_pv)
- * and the reception screen's auto-rotation between them. The commute dashboard's data
- * comes from GET /api/dashboard/commute (src/commute/dashboard.controller.ts); meals and
- * PV get their own APIs once those phases land (phase 6/7) - for now their pages say so.
+ * and the reception screen's auto-rotation between them. The pages poll their data from
+ * GET /api/dashboard/commute (src/commute/dashboard.controller.ts) and
+ * GET /api/dashboard/meals (src/meals/meals-dashboard.controller.ts); PV gets its API in
+ * phase 7 - until then its page says so.
  */
 @Controller()
 export class DashboardsController {

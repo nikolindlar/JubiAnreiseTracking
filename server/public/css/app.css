@@ -107,3 +107,17 @@ main.dashboard {
   width: 0;
   background: var(--bs-primary-bg);
 }
+
+/* Meal plan preview and correction: day tables scroll inside the page so the sticky header stays visible. */
+.meal-days {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.meal-days tr.weekend > * {
+  background-color: var(--bs-bg-2);
+}
+
+.meal-input {
+  width: 4.5em;
+}

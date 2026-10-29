@@ -80,7 +80,52 @@
   "meals": {
     "name": "Verpflegungs-Dashboard",
     "title": "CO₂ unserer Verpflegung",
-    "comingSoon": "Diese Ansicht folgt, sobald der Essensplan-Import eingerichtet ist."
+    "main": {
+      "headingSuffix": "bis heute · 100 % vegetarisch",
+      "mealsLabel": "Mahlzeiten",
+      "noGuestsToday": "heute keine Gäste",
+      "estimatedToday": "heute rund <strong>{{guests}} Gäste</strong> (geschätzt)",
+      "todayPrefix": "heute",
+      "todayItem": "<strong>{{count}}</strong> {{meal}}",
+      "saved": "rund <strong>{{mass}} CO₂ weniger</strong> als mit Fleisch"
+    },
+    "bars": {
+      "veg": "Vegetarisch",
+      "mixed": "Mit Fleisch"
+    },
+    "legend": {
+      "actual": "unsere vegetarische Verpflegung",
+      "baseline": "gleiche Menge Mischkost mit Fleisch"
+    },
+    "flights": {
+      "heading": "Eingespartes CO₂ entspricht",
+      "flightSingular": "{{count}} Flug",
+      "flightPlural": "{{count}} Flüge",
+      "ofFlight": "eines Flugs",
+      "perPerson": "<strong>{{label}}</strong> (einfache Strecke, pro Person)",
+      "none": "Noch keine Verpflegungstage"
+    },
+    "organic": {
+      "heading": "Bio-Anteil",
+      "text": "Bio heißt: keine chemisch-synthetischen Pflanzenschutzmittel, mehr Artenvielfalt, Schutz von Boden und Wasser."
+    },
+    "projection": {
+      "headingPrefix": "Hochrechnung",
+      "text": "Mahlzeiten · rund <strong>{{mass}} CO₂ weniger</strong> als mit Fleisch"
+    },
+    "footnote": {
+      "estimatedOnly": "Pauschalwerte: Übernachtungen mit Vollpension pro Jahr, gleichmäßig auf die Öffnungstage verteilt.",
+      "planned": "Tagesgenau nach Essensplan ({{months}}).",
+      "plannedPartly": "Tagesgenau nach Essensplan ({{months}}), übrige Monate geschätzt.",
+      "method": "Pro Verpflegungstag (2.000 kcal): vegetarisch {{veg}} kg, Mischkost mit mittlerem Fleischkonsum {{mixed}} kg CO₂e (Scarborough u. a. 2014), aufgeteilt auf die Mahlzeiten (Annahme: {{weights}}).",
+      "weights": "Frühstück {{breakfast}}, Mittag {{lunch}}, Lunchpaket {{packs}}, Abend {{dinner}}, Brotzeit {{snack}}, Kaffee {{coffee}}, Kuchen {{cake}} %",
+      "flights": "Flüge: einfache Strecke ab München, Näherung über Entfernung × 290 g/km (Inland) bzw. 210 g/km (Ausland)."
+    },
+    "units": {
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
+    }
   },
   "pv": {
     "name": "PV-Dashboard",

@@ -1,4 +1,5 @@
 import helmet from '@fastify/helmet';
+import multipart from '@fastify/multipart';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import nunjucks from 'nunjucks';
@@ -16,8 +17,11 @@ import { PUBLIC_DIR, VENDOR_DIRS, VIEWS_DIR } from './paths.js';
  * (privacy, see README). Errors are still logged by the exception filter.
  */
 export function createAdapter(): FastifyAdapter {
-  return new FastifyAdapter({ logger: false, bodyLimit: 5 * 1024 * 1024 });
+  return new FastifyAdapter({ logger: false, bodyLimit: MAX_UPLOAD_BYTES });
 }
+
+/** Request bodies and the meal plan upload (the only file upload). */
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 /** Everything that is not a Nest module: Fastify plugins, assets, view engine. Shared with the tests. */
 export async function configureApp(app: NestFastifyApplication): Promise<void> {
@@ -26,6 +30,16 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
   // Before the view engine, see registerI18nHooks
   registerI18nHooks(app.getHttpAdapter().getInstance(), app.get(I18nService));
   await registerAuthPlugins(app.getHttpAdapter().getInstance(), config, app.get(SqliteSessionStore));
+
+  // Multipart fields become plain body values, so @Body({ schema }) and the CSRF check (body._csrf) work as for
+  // urlencoded forms. A file becomes { filename, data } (see meals/meal-plans.controller.ts); too large → 413.
+  await app.register(multipart, {
+    attachFieldsToBody: 'keyValues',
+    limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 20 },
+    async onFile(part) {
+      part.value = { filename: part.filename, data: await part.toBuffer() };
+    },
+  });
 
   await app.register(helmet, {
     contentSecurityPolicy: {

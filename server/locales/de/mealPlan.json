@@ -1,0 +1,80 @@
+{
+  "fields": {
+    "arrivals": "Anreise",
+    "departures": "Abreise",
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "packs": "Lunchpakete",
+    "coffee": "Kaffee",
+    "cake": "Kuchen",
+    "dinner": "Abendessen",
+    "snack": "Brotzeit"
+  },
+  "quoted": "„{{text}}“",
+  "dayLabel": "{{weekday}} {{day}}.",
+  "backToAdmin": "Zurück zur Verwaltung",
+  "dayHeader": "Tag",
+  "monthHeader": "Monat",
+  "mealsHeader": "Mahlzeiten",
+  "sumHeader": "Summe",
+  "errors": {
+    "notExcel": "Die Datei ist keine lesbare Excel-Datei (.xlsx). Ältere .xls-Dateien bitte in Excel als .xlsx speichern.",
+    "noPlanSheet": "Kein Blatt mit einer Tageszeile 1, 2, 3, … gefunden.",
+    "duplicateMonth": "Der Monat kommt in mehreren Blättern vor.",
+    "monthInvalid": "Monat „{{value}}“ nicht erkannt.",
+    "yearInvalid": "Jahr nicht erkannt.",
+    "monthUnknown": "Monat nicht erkannt: weder Feld „Monat:“ noch Monatsname im Blattnamen „{{sheet}}“.",
+    "rowsMissing": "Zeile {{rows}} nicht gefunden (Beschriftung in Spalte A).",
+    "dayDuplicate": "Tag {{day}} kommt in Zeile {{row}} doppelt vor.",
+    "yearUnknown": "Jahr nicht erkannt: kein Feld „Jahr:“, keine Jahreszahl im Blattnamen und keine Wochentage unter den Tagen.",
+    "yearNoMatch": "Jahr nicht erkannt: Die Wochentage passen zu keinem {{month}} zwischen {{from}} und {{to}}.",
+    "weekdayMismatch": "Wochentag passt nicht zum Kalender: der {{day}}. {{month}} {{year}} ist ein {{expected}}, in der Datei steht {{found}}. Stimmen Monat und Jahr?",
+    "daysMissing": "In Zeile {{row}} fehlen die Tage {{days}}.",
+    "dayNotInMonth": "Tag {{day}} gibt es im {{month}} {{year}} nicht.",
+    "invalidCell": "{{field}} am {{day}}. (Zelle {{cell}}): „{{value}}“ ist keine ganze Zahl ≥ 0."
+  },
+  "notes": {
+    "yearFromWeekdays": "Jahr {{year}} aus den Wochentagen bestimmt.",
+    "packsComputed": "Keine Zeile „Lunch“: Lunchpakete berechnet als Frühstück − Mittagessen."
+  },
+  "warnings": {
+    "yearNotCurrent": "Der Plan gilt für {{year}}, nicht für das laufende Jahr {{current}}.",
+    "departuresOverBreakfast": "{{day}}.: mehr Abreisen ({{departures}}) als Frühstück ({{breakfast}}).",
+    "cakeOverCoffee": "{{day}}.: mehr Kuchen ({{cake}}) als Kaffee ({{coffee}})."
+  },
+  "validation": {
+    "incompleteMonth": "Der Monat ist unvollständig oder nicht in Tagesreihenfolge.",
+    "invalidData": "Die Vorschaudaten sind beschädigt. Bitte die Datei erneut hochladen."
+  },
+  "preview": {
+    "title": "Essensplan prüfen",
+    "chooseFile": "Bitte eine Datei auswählen.",
+    "fileFailed": "Die Datei „{{filename}}“ konnte nicht übernommen werden.",
+    "fileFailedNoName": "Die Datei konnte nicht übernommen werden.",
+    "uploadOther": "Andere Datei hochladen",
+    "hint": "Datei „{{filename}}“. Bitte prüfen und dann übernehmen. Es ist noch nichts gespeichert.",
+    "sheetSkipped": "Blatt „{{sheet}}“ wird nicht übernommen:",
+    "new": "neu",
+    "previous": "bisher",
+    "replaces": "{{month}} ist bereits importiert und wird vollständig ersetzt.",
+    "replacesCorrected": "{{month}} ist bereits importiert und wird vollständig ersetzt. Die manuellen Korrekturen vom {{date}} gehen dabei verloren.",
+    "confirm": "{{months}} übernehmen",
+    "cancel": "Abbrechen",
+    "sheet": "(Blatt „{{sheet}}“)",
+    "warningsIntro": "Hinweise zur Prüfung (kein Fehler, bitte kurz kontrollieren):"
+  },
+  "edit": {
+    "title": "Essensplan {{month}} korrigieren",
+    "importedFrom": "Importiert aus „{{filename}}“.",
+    "correctedAt": "Zuletzt manuell korrigiert am {{date}} um {{time}} Uhr.",
+    "hint": "Leere Felder zählen als 0. Ein neuer Upload desselben Monats überschreibt diese Korrekturen.",
+    "warningsIntro": "Hinweise zur Prüfung:",
+    "save": "Speichern",
+    "cellLabel": "{{field}} {{day}}.",
+    "invalidItem": "{{field}} am {{day}}.",
+    "notSaved": "Nicht gespeichert, ungültige Werte (nur ganze Zahlen ≥ 0): {{items}}",
+    "savedOne": "Gespeichert, 1 Wert geändert.",
+    "savedMany": "Gespeichert, {{count}} Werte geändert.",
+    "noChanges": "Keine Änderungen."
+  }
+}

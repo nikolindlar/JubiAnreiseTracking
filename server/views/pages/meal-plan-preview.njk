@@ -1,0 +1,98 @@
+{% extends "layouts/base.njk" %}
+
+{% block title %}{{ t('mealPlan.preview.title') }} · {{ t('common.appName') }}{% endblock %}
+
+{% block body %}
+<main class="container-fluid py-3 px-3 md:px-4">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0">{{ t('mealPlan.preview.title') }}</h1>
+    <nav><a href="/admin#essensplan">{{ t('mealPlan.backToAdmin') }}</a></nav>
+  </header>
+
+  {% if error %}
+  <div class="alert theme-danger">
+    <strong>{% if filename %}{{ t('mealPlan.preview.fileFailed', { filename: filename }) }}{% else %}{{ t('mealPlan.preview.fileFailedNoName') }}{% endif %}</strong><br>
+    {{ error }}
+  </div>
+  <p><a href="/admin#essensplan">{{ t('mealPlan.preview.uploadOther') }}</a></p>
+  {% else %}
+  <p class="fg-2">{{ t('mealPlan.preview.hint', { filename: filename }) }}</p>
+
+  {% for e in sheetErrors %}
+  <div class="alert theme-danger"><strong>{{ t('mealPlan.preview.sheetSkipped', { sheet: e.sheet }) }}</strong> {{ e.message }}</div>
+  {% endfor %}
+
+  {% if plans.length %}
+  <div class="table-responsive mb-3">
+    <table class="table table-sm align-middle">
+      <thead><tr>
+        <th>{{ t('mealPlan.monthHeader') }}</th>
+        <th></th>
+        {% for f in fields %}<th class="text-end">{{ f.label }}</th>{% endfor %}
+        <th class="text-end">{{ t('mealPlan.mealsHeader') }}</th>
+      </tr></thead>
+      <tbody>
+      {% for p in plans %}
+        <tr>
+          <th class="text-nowrap">{{ p.label }}</th>
+          <td>{% if p.oldSummary %}{{ t('mealPlan.preview.new') }}{% endif %}</td>
+          {% for value in p.summary.values %}<td class="text-end">{{ fmtNumber(value) }}</td>{% endfor %}
+          <td class="text-end"><strong>{{ fmtNumber(p.summary.meals) }}</strong></td>
+        </tr>
+        {% if p.oldSummary %}
+        <tr class="fg-2">
+          <th></th>
+          <td>{{ t('mealPlan.preview.previous') }}</td>
+          {% for value in p.oldSummary.values %}<td class="text-end">{{ fmtNumber(value) }}</td>{% endfor %}
+          <td class="text-end">{{ fmtNumber(p.oldSummary.meals) }}</td>
+        </tr>
+        {% endif %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% for p in plans %}{% if p.replaceNotice %}
+  <div class="alert theme-warning">{{ p.replaceNotice }}</div>
+  {% endif %}{% endfor %}
+
+  <form method="post" action="/admin/meal-plans/confirm" class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="filename" value="{{ filename }}">
+    <input type="hidden" name="data" value="{{ data }}">
+    <button class="btn-solid theme-primary" type="submit">{{ confirmLabel }}</button>
+    <a href="/admin#essensplan">{{ t('mealPlan.preview.cancel') }}</a>
+  </form>
+
+  {% for p in plans %}
+  <h2 class="h4 mt-4">{{ p.label }} <span class="fs-sm fg-2">{{ t('mealPlan.preview.sheet', { sheet: p.sheet }) }}</span></h2>
+  {% for n in p.notes %}<p class="fg-2">{{ n }}</p>{% endfor %}
+  {% if p.warnings.length %}
+  <div class="alert theme-warning">
+    <p class="mb-1">{{ t('mealPlan.preview.warningsIntro') }}</p>
+    <ul class="mb-0">{% for w in p.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <div class="table-responsive meal-days">
+    <table class="table table-sm">
+      <thead class="sticky-top"><tr>
+        <th>{{ t('mealPlan.dayHeader') }}</th>
+        {% for f in fields %}<th class="text-end">{{ f.label }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for r in p.rows %}
+        <tr class="{{ 'weekend' if r.weekend }}">
+          <td class="text-nowrap">{{ r.label }}</td>
+          {% for value in r.values %}<td class="text-end">{{ value }}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+  {% else %}
+  <p><a href="/admin#essensplan">{{ t('mealPlan.preview.uploadOther') }}</a></p>
+  {% endif %}
+  {% endif %}
+</main>
+{% endblock %}

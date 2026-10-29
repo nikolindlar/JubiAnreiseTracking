@@ -9,6 +9,7 @@ import { ConfigModule } from './config/config.module.js';
 import { DashboardsModule } from './dashboards/dashboards.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { I18nModule } from './i18n/i18n.module.js';
+import { MealsModule } from './meals/meals.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { SignupModule } from './signup/signup.module.js';
 
@@ -22,6 +23,7 @@ import { SignupModule } from './signup/signup.module.js';
     AuthModule,
     CommuteModule,
     DashboardsModule,
+    MealsModule,
     AdminModule,
     SignupModule,
   ],

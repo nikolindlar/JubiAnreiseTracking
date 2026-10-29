@@ -40,6 +40,10 @@ export class Translator {
     options: Intl.DateTimeFormatOptions = { dateStyle: 'long' },
   ): string => value.toLocaleString(this.locale, options);
 
+  /** "A, B und C" */
+  readonly formatList = (values: readonly string[]): string =>
+    new Intl.ListFormat(this.locale, { type: 'conjunction' }).format(values);
+
   /** Decimal separator of the locale, e.g. for CSV export. */
   get decimalSeparator(): string {
     return this.formatNumber(1.5).charAt(1);

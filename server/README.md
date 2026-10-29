@@ -1,7 +1,7 @@
 # Anreise-CO₂-Tracking – NestJS server
 
 Reimplementation of the Flask app in the repository root. Plan and phases:
-[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 5 (admin).
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 6 (meal plan).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
 `allowBuilds` in `pnpm-workspace.yaml`.
@@ -65,8 +65,9 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   `/ernaehrung` 301-redirect to the new English paths; `rotation.ts` decides the reception screen's next
   page and countdown, active only with `?reception` (or the legacy `?empfang`) in the URL. The commute
   dashboard (`views/pages/dashboard-commute.njk`, `public/js/dashboard-commute.js`) polls
-  `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; meals
-  and PV only have placeholder pages until their data layers land in phases 6 and 7.
+  `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; the meals
+  dashboard (`dashboard-meals.js`) polls `GET /api/dashboard/meals`. PV only has a placeholder page until
+  phase 7.
 - **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
   `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
   `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, checkboxes are `.check` (not
@@ -90,3 +91,12 @@ one user exists, further accounts (including one per tablet, role `kiosk`) are c
   with `timingSafeEqual` and can be renewed from the admin Employees section if it leaks. A raw (non-JSON,
   non-view) response, like the CSV export, needs `@RawResponse()` instead of `@ResponseSchema` to pass the
   "every route documents its response" check.
+- **Meal plan** (`src/meals/`). `meal-plan-parser.ts` ports `anreise/essensplan.py` on top of exceljs: rows are
+  found by their German labels (`sheet-vocabulary.de.ts`, an input format, not UI text), merged-over cells read
+  as empty and formulas as their cached result, matching openpyxl's read-only mode. The parser returns message
+  *codes* with parameters; `meal-plan-messages.ts` translates them. Upload (`POST /admin/meal-plans`, multipart,
+  5 MB) only renders a preview, the plans travel back as JSON in a hidden field and are re-validated by Zod on
+  `…/confirm`, which replaces whole months. `meal_imports` timestamps keep Flask's local `YYYY-MM-DDTHH:MM`
+  format so a rollback still reads them. `nutrition.ts` is the pure port of `db.py`'s `nutrition()`. Multipart
+  fields are attached to the body as plain values (`app.factory.ts`), so `@Body({ schema })` and the CSRF check
+  work as for urlencoded forms. Housekeeping (`mealPlan:manage`) sees only this section of `/admin`.

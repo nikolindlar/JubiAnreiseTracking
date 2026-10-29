@@ -10,6 +10,10 @@ import { ClockService } from '../common/clock/clock.service.js';
 import { ResponseSchema } from '../common/validation/response-schema.decorator.js';
 import { kioskNotice, NOTICE_MAX_CHARS } from '../commute/kiosk-notice.js';
 import { EmployeesService } from '../employees/employees.service.js';
+import { fieldLabels, MEAL_PLAN_FIELDS, summarize } from '../meals/meal-fields.js';
+import { monthLabel } from '../meals/meal-plan-messages.js';
+import { MealPlanService } from '../meals/meal-plan.service.js';
+import { formatWallTime, summaryView, toSummaryView } from '../meals/meal-plan-views.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { ModesService } from './modes.service.js';
 
@@ -70,6 +74,15 @@ const userView = z.strictObject({
   ),
 });
 
+const mealImportView = z.strictObject({
+  month: z.string(),
+  label: z.string(),
+  summary: summaryView,
+  importedAt: z.string(),
+  correctedAt: z.string(),
+  filename: z.string(),
+});
+
 const adminViewModel = z.strictObject({
   csrf: z.string(),
   permissions: z.strictObject({
@@ -80,6 +93,7 @@ const adminViewModel = z.strictObject({
     pv: z.boolean(),
     export: z.boolean(),
     users: z.boolean(),
+    mealPlan: z.boolean(),
     kiosk: z.boolean(),
   }),
   employees: z.array(employeeView),
@@ -90,6 +104,8 @@ const adminViewModel = z.strictObject({
   noticeMax: z.number(),
   signupUrl: z.string(),
   users: z.array(userView),
+  mealFields: z.array(z.string()),
+  mealImports: z.array(mealImportView),
 });
 type AdminViewModel = z.output<typeof adminViewModel>;
 
@@ -103,6 +119,7 @@ export class AdminController {
     private readonly users: UsersService,
     private readonly sessions: SqliteSessionStore,
     private readonly clock: ClockService,
+    private readonly mealPlans: MealPlanService,
   ) {}
 
   /** "" stays "" (not self-added / never logged in); otherwise an Instant formatted for display. */
@@ -146,6 +163,7 @@ export class AdminController {
       pv: hasPermission(roles, Permission.PvManage),
       export: hasPermission(roles, Permission.ExportRead),
       users: hasPermission(roles, Permission.UsersManage),
+      mealPlan: hasPermission(roles, Permission.MealPlanManage),
       kiosk: hasPermission(roles, Permission.ArrivalBook),
     };
     const { signupToken, ...settingsForView } = settings;
@@ -194,6 +212,17 @@ export class AdminController {
               createdAt: this.formatInstant(request, session.createdAt),
               expiresAt: this.formatInstant(request, session.expiresAt),
             })),
+          }))
+        : [],
+      mealFields: MEAL_PLAN_FIELDS.map((field) => fieldLabels(request.translator)[field]),
+      mealImports: permissions.mealPlan
+        ? this.mealPlans.imports().map((imported) => ({
+            month: imported.month.toString(),
+            label: monthLabel(request.translator, imported.month),
+            summary: toSummaryView(summarize(this.mealPlans.days(imported.month))),
+            importedAt: formatWallTime(request.translator, imported.importedAt),
+            correctedAt: formatWallTime(request.translator, imported.correctedAt),
+            filename: imported.filename,
           }))
         : [],
     };
