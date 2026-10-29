@@ -141,7 +141,8 @@ export class AdminController {
   @Render('pages/admin')
   @ResponseSchema(adminViewModel)
   page(@Req() request: FastifyRequest, @Res({ passthrough: true }) reply: FastifyReply): AdminViewModel {
-    const roles = request.session.roles ?? [];
+    // Current roles, like the PermissionsGuard (which already let this request in)
+    const roles = this.users.findById(request.session.userId ?? 0)?.roles ?? [];
     const settings = this.settings.get();
     const t = request.translator.t;
     const monthLabels = [
