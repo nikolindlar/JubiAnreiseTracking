@@ -29,14 +29,14 @@ describe("reverse proxy", () => {
   }
 
   it("rate-limits logins per client, not per proxy", async () => {
-    t = await createTestApp({ trustProxy: "127.0.0.1" });
+    t = await createTestApp({ trustProxy: "127.0.0.1", rateLimit: true });
     expect(await failedLogins(t, "198.51.100.1", 11)).toBe(429);
     // Another client behind the same proxy is not affected
     expect(await failedLogins(t, "198.51.100.2", 1)).not.toBe(429);
   });
 
   it("ignores X-Forwarded-For without a trusted proxy", async () => {
-    t = await createTestApp();
+    t = await createTestApp({ rateLimit: true });
     await failedLogins(t, "198.51.100.1", 11);
     expect(await failedLogins(t, "198.51.100.2", 1)).toBe(429);
   });

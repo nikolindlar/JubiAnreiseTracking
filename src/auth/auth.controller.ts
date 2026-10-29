@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Post, Query, Redirect, Render, Res } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Redirect, Render, Res, UseGuards } from "@nestjs/common";
+import { minutes, seconds, Throttle, ThrottlerGuard } from "@nestjs/throttler";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { minutes, seconds, Throttle } from "@nestjs/throttler";
 import { ClockService } from "../common/clock/clock.service.js";
 import { ResponseSchema } from "../common/validation/response-schema.decorator.js";
 import { isKioskOnly, KIOSK_SESSION_MS, TWELVE_HOURS_MS } from "./auth.fastify.js";
@@ -86,7 +86,8 @@ export class AuthController {
       limit: 10,
     },
   })
-
+  // Only here, not as APP_GUARD: the module's default tiers would also throttle the kiosk and dashboards
+  @UseGuards(ThrottlerGuard)
   @Redirect("/login")
   async login(
     @Body({ schema: loginBody }) body: z.output<typeof loginBody>,

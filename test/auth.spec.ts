@@ -124,15 +124,17 @@ describe("auth", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("rejects a login POST without a csrf token", async () => {
-    const { cookie } = await csrfAndCookie();
+  it("rejects a login POST from another origin", async () => {
+    const { csrf, cookie } = await csrfAndCookie();
     const res = await t.inject({
       method: "POST",
       url: "/login",
       cookies: Object.fromEntries(
         cookie.split("; ").map((part) => part.split("=") as [string, string]),
       ),
-      payload: { username: "admin", password: "admin-secret" },
+      // No Sec-Fetch-Site (plain HTTP, not localhost): Origin is compared with Host
+      headers: { origin: "https://evil.example" },
+      payload: { username: "admin", password: "admin-secret", _csrf: csrf },
     });
     expect(res.statusCode).toBe(403);
   });
@@ -498,7 +500,7 @@ describe("auth: login rate limiting", () => {
   let t: TestApp;
 
   beforeAll(async () => {
-    t = await createTestApp();
+    t = await createTestApp({ rateLimit: true });
     await t.app
       .get(UsersService)
       .create({

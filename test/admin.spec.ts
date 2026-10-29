@@ -188,12 +188,13 @@ describe("admin: employees", () => {
     expect(negative.statusCode).toBe(400);
   });
 
-  it("requires csrf", async () => {
+  it("rejects a cross-site POST", async () => {
     const res = await t.inject({
       method: "POST",
       url: "/admin/employees",
       cookies,
-      payload: { name: "X", distanceKm: "1" },
+      headers: { "sec-fetch-site": "cross-site" },
+      payload: { name: "X", distanceKm: "1", _csrf: csrf },
     });
     expect(res.statusCode).toBe(403);
   });

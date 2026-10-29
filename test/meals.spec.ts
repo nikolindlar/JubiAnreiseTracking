@@ -311,7 +311,7 @@ describe("meal plan import", () => {
     expect(page).not.toContain("Zuletzt manuell korrigiert");
   });
 
-  it("requires login, CSRF, an imported month and valid preview data", async () => {
+  it("requires login, a same-origin request, an imported month and valid preview data", async () => {
     const anonymous = await upload(t, {}, "", await newFile());
     expect(anonymous.statusCode).toBe(302);
     expect(anonymous.headers.location).toContain("/login");
@@ -335,18 +335,38 @@ describe("meal plan import", () => {
       csrf,
       (await upload(t, cookies, csrf, await newFile())).body,
     );
-    // Correction, upload, confirm and delete without a CSRF token
+    // Correction, upload, confirm and delete from another site
+    const crossSite = { "sec-fetch-site": "cross-site" };
     expect(
-      (await t.inject({ method: "POST", url: "/admin/meal-plans/2026-10", cookies, payload: {} }))
-        .statusCode,
+      (
+        await t.inject({
+          method: "POST",
+          url: "/admin/meal-plans/2026-10",
+          cookies,
+          headers: crossSite,
+          payload: {},
+        })
+      ).statusCode,
     ).toBe(403);
-    expect((await upload(t, cookies, "", await newFile())).statusCode).toBe(403);
+    const { payload, headers } = multipartUpload(await newFile(), { _csrf: csrf });
+    expect(
+      (
+        await t.inject({
+          method: "POST",
+          url: "/admin/meal-plans",
+          cookies,
+          headers: { ...headers, ...crossSite },
+          payload,
+        })
+      ).statusCode,
+    ).toBe(403);
     expect(
       (
         await t.inject({
           method: "POST",
           url: "/admin/meal-plans/confirm",
           cookies,
+          headers: crossSite,
           payload: { data: "[]" },
         })
       ).statusCode,
@@ -357,6 +377,7 @@ describe("meal plan import", () => {
           method: "POST",
           url: "/admin/meal-plans/2026-10/delete",
           cookies,
+          headers: crossSite,
           payload: {},
         })
       ).statusCode,

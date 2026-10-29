@@ -3,6 +3,7 @@ import "reflect-metadata";
 import type { Type } from "@nestjs/common";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { Test } from "@nestjs/testing";
+import { ThrottlerGuard } from "@nestjs/throttler";
 
 import { configureApp, createAdapter } from "../../src/app.factory.js";
 import { AppModule } from "../../src/app.module.js";
@@ -30,19 +31,24 @@ export async function createTestApp(
     clock?: FixedClock;
     database?: DatabaseService;
     trustProxy?: string;
+    /** The login rate limit; off by default, since most tests log in several times in a row from 127.0.0.1. */
+    rateLimit?: boolean;
   } = {},
 ): Promise<TestApp> {
   const clock = options.clock ?? FixedClock.at("2026-10-01T10:00");
   const database = options.database ?? new DatabaseService(":memory:");
-  const moduleRef = await Test.createTestingModule({
+  let builder = Test.createTestingModule({
     imports: [AppModule],
     controllers: options.controllers ?? [],
   })
     .overrideProvider(ClockService)
     .useValue(clock)
     .overrideProvider(DatabaseService)
-    .useValue(database)
-    .compile();
+    .useValue(database);
+  if (!options.rateLimit) {
+    builder = builder.overrideGuard(ThrottlerGuard).useValue({ canActivate: () => true });
+  }
+  const moduleRef = await builder.compile();
   // No Nest logs in tests: expected errors (e.g. a rejected response) would only add noise
   const app = moduleRef.createNestApplication<NestFastifyApplication>(
     createAdapter(options.trustProxy),
