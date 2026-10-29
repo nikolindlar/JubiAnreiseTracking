@@ -1,6 +1,6 @@
 # Anreise-CO₂-Tracking – NestJS server
 
-Reimplementation of the Flask app in the repository root. Plan and phases:
+Reimplementation of the former Flask app (removed; see git history). Plan and phases:
 [docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 7 (PV).
 
 Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under

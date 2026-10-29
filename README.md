@@ -5,13 +5,15 @@ den CO₂-Ausstoß pro Tag und Jahr im Empfangsbereich an.
 
 | Seite | Adresse | Zweck |
 |---|---|---|
-| Erfassung | `http://<pi>:8080/erfassung` | Tablets an den Eingängen: Name → Verkehrsmittel (Passwort, einmalig pro Tablet) |
-| Anreise-Dashboard | `http://<pi>:8080/dashboard/anreise` | Empfang: CO₂ tatsächlich vs. „alle mit dem Auto“, Ø g CO₂/km, Beteiligung, Verkehrsmittel-Anteile, Strecke mit Vergleichen, Flug-Vergleich, Rekorde |
-| Verpflegungs-Dashboard | `http://<pi>:8080/dashboard/verpflegung` | CO₂ der vegetarischen Verpflegung vs. Mischkost (tagesgenau aus dem Essensplan, sonst Pauschale), Bio-Anteil |
-| PV-Dashboard | `http://<pi>:8080/dashboard/pv` | Sonnenstrom: aktuelle Leistung, Tagesverlauf, Jahresertrag, Eigenverbrauch, Einspeisung, vermiedenes CO₂ |
-| (Startseite) | `http://<pi>:8080/` | leitet zum Anreise-Dashboard weiter |
-| Selbsteintragung | `http://<pi>:8080/eintragen/<code>` | Mitarbeitende tragen Name (gern Spitzname) und Strecke selbst ein. Geheimer Link aus der Verwaltung, kein Passwort |
-| Verwaltung | `http://<pi>:8080/verwaltung` | Mitarbeitende, Strecken, Verkehrsmittel, Emissionsfaktoren, CSV-Export (Passwort) |
+| Erfassung | `https://<server>/kiosk` | Tablets an den Eingängen: Name → Verkehrsmittel (Anmeldung mit einem Konto der Rolle `kiosk`, einmalig pro Tablet) |
+| Anreise-Dashboard | `https://<server>/dashboard/commute` | Empfang: CO₂ tatsächlich vs. „alle mit dem Auto“, Ø g CO₂/km, Beteiligung, Verkehrsmittel-Anteile, Strecke mit Vergleichen, Flug-Vergleich, Rekorde |
+| Verpflegungs-Dashboard | `https://<server>/dashboard/meals` | CO₂ der vegetarischen Verpflegung vs. Mischkost (tagesgenau aus dem Essensplan, sonst Pauschale), Bio-Anteil |
+| PV-Dashboard | `https://<server>/dashboard/pv` | Sonnenstrom: aktuelle Leistung, Tagesverlauf, Jahresertrag, Eigenverbrauch, Einspeisung, vermiedenes CO₂ |
+| (Startseite) | `https://<server>/` | leitet zum Anreise-Dashboard weiter |
+| Selbsteintragung | `https://<server>/signup/<code>` | Mitarbeitende tragen Name (gern Spitzname) und Strecke selbst ein. Geheimer Link aus der Verwaltung, kein Passwort |
+| Verwaltung | `https://<server>/admin` | Mitarbeitende, Strecken, Verkehrsmittel, Emissionsfaktoren, Essensplan, PV, Benutzer, CSV-Export (Anmeldung) |
+
+Die alten Adressen `/dashboard/anreise`, `/dashboard/verpflegung`, `/eintragen/<code>` und `?empfang` leiten weiter.
 
 ## Datenschutz – was gespeichert wird
 
@@ -33,10 +35,10 @@ den CO₂-Ausstoß pro Tag und Jahr im Empfangsbereich an.
   direkt vor und nach einer Buchung vergleicht, kann weiterhin auf diese eine Anreise schließen.
   Bei wenigen Personen sind außerdem Rückschlüsse aus den Summen möglich, etwa wenn nur eine
   Person mit dem Motorrad kommt.
-- Die Erfassung ist durch ein eigenes Passwort geschützt. Jedes Tablet meldet sich einmal an
-  und bleibt dann über ein Cookie bis zu 400 Tage angemeldet, auch über Neustarts hinweg.
-  Die Verwaltungsanmeldung läuft nach 12 Stunden ab. Wer in der Verwaltung angemeldet ist,
-  kann auch die Erfassung öffnen, umgekehrt nicht.
+- Anmeldung mit Benutzerkonten und Rollen (`admin`, `housekeeping`, `kiosk`). Jedes Tablet
+  meldet sich einmal mit einem Konto der Rolle `kiosk` an und bleibt bis zu 400 Tage angemeldet,
+  auch über Neustarts hinweg. Andere Anmeldungen laufen nach 12 Stunden ab. Die Hauswirtschaft
+  (`housekeeping`) sieht in der Verwaltung nur den Essensplan.
 
 ## Berechnung
 
@@ -74,7 +76,7 @@ Das E-Auto wird genauso umgerechnet (70 × 1,4 ≈ 98 g/Pkm). Der Verbrenner-Wer
 - **Verkehrsmittel:** Anteil an allen Anreisen des Jahres. Bewusst nur fürs Jahr, nicht pro Tag,
   damit sich einzelne Personen nicht erkennen lassen.
 - **Gefahrene Strecke / Mit Muskelkraft:** Jahres-km mit anschaulichem Vergleich (Luftlinie).
-  Die Vergleichslisten stehen in `anreise/vergleiche.py`.
+  Die Vergleichslisten stehen in `server/src/commute/comparisons.ts`.
 - **Eingespartes CO₂ als Flüge** ab München, einfache Strecke, pro Person. Näherung:
   Entfernung × 290 g/km (UBA Inlandsflug 2024) bzw. × 210 g/km (abgeleitet aus dem
   UBA-Beispiel Frankfurt–New York).
@@ -136,19 +138,19 @@ wird nur der Anteil.
 
 ## Empfangsbildschirm
 
-Den Bildschirm auf `http://<pi>:8080/?empfang` stellen. Dann wechseln Anreise- und
+Den Bildschirm auf `https://<server>/?reception` stellen. Dann wechseln Anreise- und
 Verpflegungs-Dashboard automatisch (Standard alle 30 s, in der Verwaltung einstellbar, 0 = aus).
 In der Kopfzeile zeigt ein Countdown, wann zum nächsten Dashboard gewechselt wird.
-Ohne `?empfang` bleibt jede Seite stehen.
+Ohne `?reception` bleibt jede Seite stehen.
 
 ## PV-Dashboard
 
 Datenquelle ist die lokale **Fronius Solar API** des Wechselrichters (Fronius Verto Plus, mit
 Fronius Smart Meter IP). Sie ist nur lesend und muss im Menü des Wechselrichters aktiviert werden
 (Kommunikation → Solar API). In der Verwaltung unter „PV-Anlage“ die IP-Adresse eintragen; mit
-`demo` läuft eine simulierte Anlage zum Testen. Der Pi fragt jede Minute ab.
+`demo` läuft eine simulierte Anlage zum Testen. Der Server fragt jede Minute ab.
 
-- Fronius-Hybridgeräte liefern keine fertigen Tages-/Jahreswerte, nur Gesamtzähler. Der Pi
+- Fronius-Hybridgeräte liefern keine fertigen Tages-/Jahreswerte, nur Gesamtzähler. Der Server
   speichert deshalb Tagessummen (Erzeugung, Netzbezug, Einspeisung) selbst. Ohne Zählerstand
   wird die Energie aus der Leistung zwischen zwei Abfragen berechnet.
 - Eigenverbrauch = Erzeugung − Einspeisung; Hausverbrauch = Eigenverbrauch + Netzbezug.
@@ -158,38 +160,24 @@ Fronius Smart Meter IP). Sie ist nur lesend und muss im Menü des Wechselrichter
 - Fällt der Wechselrichter aus (z. B. nachts im Standby oder ohne Netz), zeigt „Jetzt“ „Keine
   aktuellen Daten“; Ausfallzeiten fehlen in den Summen, sofern keine Zählerstände verfügbar sind.
 
-## Installation auf dem Raspberry Pi
+## Betrieb und Entwicklung
 
-Voraussetzung: Raspberry Pi OS (Bookworm oder neuer), im selben WLAN/LAN wie die Tablets.
+Die Anwendung liegt in `server/` (NestJS, Node 26, pnpm). Befehle, Konfiguration und Deployment
+beschreibt [server/README.md](server/README.md). Produktiv läuft sie als systemd-Dienst `co2tracking`;
+jeder Tag `vX.Y.Z` wird über GitLab CI ausgeliefert, mit Datenbanksicherung, Health-Check und
+automatischem Zurückrollen.
 
-```bash
-git clone <repo-url> anreise && cd anreise
-sudo ./deploy/install.sh        # fragt einmalig nach Erfassungs- und Verwaltungspasswort
-```
-
-Das Skript
-- installiert die Anwendung nach `/opt/anreise` und die Datenbank nach `/var/lib/anreise/`,
-- legt die Konfiguration in `/etc/anreise.env` ab (Passwörter, Schlüssel, Port 8080),
-- richtet den systemd-Dienst `anreise` ein, der beim Booten automatisch startet,
-- legt eine tägliche Datenbanksicherung unter `/var/lib/anreise/backup/` an (14 Tage aufbewahrt).
-
-Updates: `git pull && sudo ./deploy/install.sh`
-
-Empfehlung: Dem Pi im Router eine **feste IP-Adresse** geben, sonst finden die
-Tablets ihn nach einem Neustart eventuell nicht mehr. Die Uhrzeit des Pi muss
-stimmen (NTP ist bei Raspberry Pi OS Standard), da das Datum den Tag der Buchung bestimmt.
-
-Dienst prüfen: `systemctl status anreise`, Passwort ändern: `/etc/anreise.env` bearbeiten und
-`sudo systemctl restart anreise`.
+Die Uhrzeit des Servers muss stimmen, da das Datum (Zeitzone `ANREISE_TIMEZONE`, Standard
+Europe/Berlin) den Tag der Buchung bestimmt.
 
 ## Tablets einrichten (Android)
 
 Empfohlen ist eine Kiosk-Browser-App, z. B. **Fully Kiosk Browser**:
-Start-URL `http://<pi-ip>:8080/erfassung`, Kiosk-Modus an, Bildschirm dauerhaft an,
+Start-URL `https://<server>/kiosk`, Kiosk-Modus an, Bildschirm dauerhaft an,
 Start beim Booten. Ohne Kiosk-App: Chrome öffnen, Seite aufrufen, „Zum Startbildschirm
 hinzufügen“ und Android-Bildschirmfixierung („App anpinnen“) nutzen.
 
-Beim ersten Aufruf fragt die Seite nach dem Erfassungspasswort. Danach bleibt das Tablet
+Beim ersten Aufruf fragt die Seite nach der Anmeldung (Konto mit Rolle `kiosk`, angelegt in der Verwaltung unter „Benutzer“). Danach bleibt das Tablet
 angemeldet, solange die Browserdaten (Cookies) nicht gelöscht werden.
 
 Ablauf am Tablet: Name antippen → Verkehrsmittel antippen (mit „← Zurück“ geht es zur
@@ -203,7 +191,7 @@ Verwaltung ankommen.
 ## Selbsteintragung durch Mitarbeitende
 
 Unter Verwaltung → Mitarbeitende → „Link zum Selbsteintragen“ steht ein Link mit einem
-zufälligen Code (z. B. `http://<pi>:8080/eintragen/fJ0H0I_g9wER`). Diesen an die Mitarbeitenden
+zufälligen Code (z. B. `https://<server>/signup/fJ0H0I_g9wER`). Diesen an die Mitarbeitenden
 geben, z. B. per Mail oder Aushang mit QR-Code.
 
 - Die Seite fragt nur „Welcher Name soll angezeigt werden?“ und „Wie weit fährst du jeden Tag?
@@ -224,34 +212,12 @@ Tablets laden die Seite alle 15 Minuten neu und übernehmen Änderungen spätest
 
 ## Erste Schritte nach der Installation
 
-1. `http://<pi-ip>:8080/verwaltung` öffnen und anmelden.
-2. Strecken prüfen. Vorbelegt sind Niko 18 km, Angela 74 km, Marlene 34 km
+1. Beim ersten Start mit leerer Datenbank legen `ANREISE_ADMIN_USERNAME` (Standard `admin`) und
+   `ANREISE_ADMIN_PASSWORD` das erste Verwaltungskonto an.
+2. `https://<server>/admin` öffnen und anmelden; unter „Benutzer“ je Tablet ein Konto mit der
+   Rolle `kiosk` anlegen.
+3. Strecken prüfen. Vorbelegt sind Niko 18 km, Angela 74 km, Marlene 34 km
    (jeweils hin + zurück). Diese Startwerte werden nur beim allerersten Start mit leerer
    Datenbank übernommen; spätere Änderungen erfolgen in der Verwaltung.
    Personen ohne Strecke erscheinen nicht auf dem Tablet.
-3. Die Faktoren prüfen.
-
-## Lokal testen unter Windows (ohne Pi)
-
-1. Python von python.org installieren (Haken bei „Add python.exe to PATH“).
-2. Repository als ZIP herunterladen und entpacken, z. B. nach `C:\anreise`.
-3. `.env.example` kopieren, die Kopie `.env` nennen und beide Passwörter eintragen.
-4. In PowerShell im Ordner:
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\python -m pip install -r requirements.txt
-   .venv\Scripts\python run.py
-   ```
-5. Aufruf unter `http://localhost:8080/`, vom Tablet aus `http://<IP des PCs>:8080/erfassung`
-   (IP mit `ipconfig`; Windows-Firewall für private Netzwerke erlauben).
-
-Testdaten zurücksetzen: Server beenden, `anreise.sqlite3` löschen.
-
-## Entwicklung
-
-```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt pytest
-ANREISE_KIOSK_PASSWORD=test ANREISE_ADMIN_PASSWORD=test python run.py    # http://localhost:8080
-pytest
-```
+4. Die Faktoren prüfen.

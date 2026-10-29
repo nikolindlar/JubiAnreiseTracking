@@ -1,8 +1,3 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
 *.sqlite3
 secret_key
 .env
-.pytest_cache/
