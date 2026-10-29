@@ -1,223 +1,118 @@
-# Anreise-CO₂-Tracking
+# Anreise-CO₂-Tracking – NestJS server
 
-Erfasst die Anreise der Mitarbeitenden über Tablets an den Eingängen und zeigt
-den CO₂-Ausstoß pro Tag und Jahr im Empfangsbereich an.
+Reimplementation of the former Flask app (removed; see git history). Plan and phases:
+[docs/reimplementation-nestjs.md](../docs/reimplementation-nestjs.md). Status: phase 7 (PV).
 
-| Seite | Adresse | Zweck |
-|---|---|---|
-| Erfassung | `https://<server>/kiosk` | Tablets an den Eingängen: Name → Verkehrsmittel (Anmeldung mit einem Konto der Rolle `kiosk`, einmalig pro Tablet) |
-| Anreise-Dashboard | `https://<server>/dashboard/commute` | Empfang: CO₂ tatsächlich vs. „alle mit dem Auto“, Ø g CO₂/km, Beteiligung, Verkehrsmittel-Anteile, Strecke mit Vergleichen, Flug-Vergleich, Rekorde |
-| Verpflegungs-Dashboard | `https://<server>/dashboard/meals` | CO₂ der vegetarischen Verpflegung vs. Mischkost (tagesgenau aus dem Essensplan, sonst Pauschale), Bio-Anteil |
-| PV-Dashboard | `https://<server>/dashboard/pv` | Sonnenstrom: aktuelle Leistung, Tagesverlauf, Jahresertrag, Eigenverbrauch, Einspeisung, vermiedenes CO₂ |
-| (Startseite) | `https://<server>/` | leitet zum Anreise-Dashboard weiter |
-| Selbsteintragung | `https://<server>/signup/<code>` | Mitarbeitende tragen Name (gern Spitzname) und Strecke selbst ein. Geheimer Link aus der Verwaltung, kein Passwort |
-| Verwaltung | `https://<server>/admin` | Mitarbeitende, Strecken, Verkehrsmittel, Emissionsfaktoren, Essensplan, PV, Benutzer, CSV-Export (Anmeldung) |
+Requires Node 26 (Temporal is built in) and pnpm. Packages that may run install scripts are listed under
+`allowBuilds` in `pnpm-workspace.yaml`.
 
-Die alten Adressen `/dashboard/anreise`, `/dashboard/verpflegung`, `/eintragen/<code>` und `?empfang` leiten weiter.
+```bash
+pnpm install
+pnpm dev             # nest start --watch → http://localhost:8080
+pnpm start           # nest start (build + run once)
+pnpm build           # nest build → dist/
+pnpm start:prod      # node dist/main.js (production, after pnpm build)
+pnpm test            # Vitest
+pnpm vitest run test/validation.spec.ts -t "route params"   # single file / test
+pnpm lint && pnpm typecheck
+pnpm format
+pnpm user:create -- <username> <password> <role>[,<role>...]   # admin | housekeeping | kiosk
+```
 
-## Datenschutz – was gespeichert wird
+Build, run and watch go through the Nest CLI (`nest-cli.json`, tsc builder with `tsconfig.build.json`).
+In `pnpm dev`, changes in `src/` recompile and restart, and templates in `views/` are re-read on every request
+(no cache outside production). Changes in `locales/` are loaded at startup, so they need a restart.
 
-- **Gespeichert:** Stammdaten (Name, Gesamtstrecke hin + zurück) und je Tag und
-  Verkehrsmittel nur **Summen**: Anzahl Anreisen, km, CO₂ und Vergleichswert.
-- **Nicht gespeichert:** wer an welchem Tag womit gekommen ist. Der angetippte
-  Name wird nur benutzt, um die Strecke nachzuschlagen, und dann verworfen.
-  Es gibt keine Einzelbuchungen in der Datenbank. Der Server schreibt keine
-  Zugriffsprotokolle.
-- **Storno:** Damit eine Buchung 20 Sekunden lang rückgängig gemacht werden kann, hält der
-  Server nur im Arbeitsspeicher eine zufällige Storno-Marke mit Tag, Verkehrsmittel, km und
-  CO₂-Werten, ohne Name. Die Marke verfällt nach 30 Sekunden (20 s plus Puffer für die
-  Übertragung) und geht bei einem Neustart verloren.
-- **Schwelle für Tageswerte:** Die Anreisen des laufenden Tages erscheinen im Anreise-Dashboard
-  erst, wenn mindestens 3 erfasst sind (in der Verwaltung einstellbar). Bis dahin fließen sie
-  nirgends ein, auch nicht in Jahreswerte, Anteile, Verlauf oder Rekorde, und sind auch über die
-  Schnittstelle nicht abrufbar. Das Dashboard zeigt dann „Stand: bis gestern“.
-- **Einschränkung:** Ab der Schwelle wird jede weitere Buchung sofort sichtbar. Wer das Dashboard
-  direkt vor und nach einer Buchung vergleicht, kann weiterhin auf diese eine Anreise schließen.
-  Bei wenigen Personen sind außerdem Rückschlüsse aus den Summen möglich, etwa wenn nur eine
-  Person mit dem Motorrad kommt.
-- Anmeldung mit Benutzerkonten und Rollen (`admin`, `housekeeping`, `kiosk`). Jedes Tablet
-  meldet sich einmal mit einem Konto der Rolle `kiosk` an und bleibt bis zu 400 Tage angemeldet,
-  auch über Neustarts hinweg. Andere Anmeldungen laufen nach 12 Stunden ab. Die Hauswirtschaft
-  (`housekeeping`) sieht in der Verwaltung nur den Essensplan.
+Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_HOST`, `ANREISE_PORT`,
+`ANREISE_TIMEZONE`, `ANREISE_DB`, `NODE_ENV`, `ANREISE_SESSION_SECRET` (otherwise a `secret_key` file is
+created next to the database, same as the Flask app), `ANREISE_PV_COLLECTOR` (default on), `ANREISE_PV_INTERVAL_SECONDS`, `ANREISE_TRUST_PROXY` (proxy IPs whose `X-Forwarded-*` headers count, e.g. `127.0.0.1,::1` behind Caddy; empty = none), `ANREISE_ADMIN_USERNAME` (default `admin`) and
+`ANREISE_ADMIN_PASSWORD`, which together create the first admin user on an empty database. Once at least
+one user exists, further accounts (including one per tablet, role `kiosk`) are created with
+`pnpm user:create` or the admin Users page (`/admin`, `users:manage`).
 
-## Berechnung
+## Deployment
 
-`CO₂ = Strecke (km, hin+zurück) × Faktor des Verkehrsmittels (g CO₂e/Pkm)`
-`Vergleich = Strecke × Faktor des als „Vergleich“ markierten Verkehrsmittels (Standard: Auto (Verbrenner))`
+Production runs as the systemd service `co2tracking` on the shared app server, configured in the
+Rennfrastructure repo (Ansible, `inventory/host_vars/newserver/apps.yml` and its README). `.gitlab-ci.yml`
+in the repository root tests every push. For each tag `vX.Y.Z` it builds the release on the server and runs
+`app-deploy`, which backs up the SQLite file, switches, health-checks `GET /api/health` and rolls back
+(code and database) if the new release is unhealthy.
 
-Der CO₂-Wert wird beim Buchen mit dem dann gültigen Faktor festgeschrieben.
-Spätere Faktoränderungen wirken nur auf neue Anreisen.
+## Conventions
 
-### Voreingestellte Faktoren (in der Verwaltung änderbar)
-
-Quelle, soweit nicht anders angegeben: Umweltbundesamt, TREMOD 6.71B (10/2025), Bezugsjahr 2024,
-g CO₂-Äquivalente pro Personenkilometer inkl. Energievorkette.
-
-| Verkehrsmittel | g/Pkm | Herkunft |
-|---|---|---|
-| zu Fuß | 0 | keine direkten Emissionen |
-| Fahrrad/E-Bike | 0 | keine direkten Emissionen, E-Bike-Strom vernachlässigt |
-| Bus | 90 | UBA Linienbus Nahverkehr |
-| Bus + Bahn | 67 | **Annahme:** je halbe Strecke Bus (90) und Eisenbahn Nahverkehr (44) |
-| Auto (Verbrenner) | 230 | **abgeleitet, Alleinfahrt:** UBA Pkw 164 g/Pkm × 1,4 Personen/Pkw |
-| E-Auto | 98 | **abgeleitet, Alleinfahrt:** UBA Elektro-Pkw 70 g/Pkm × 1,4 Personen/Pkw |
-| Fahrgemeinschaft Auto | 115 | **abgeleitet:** 230 ÷ 2 Personen |
-| Fahrgemeinschaft E-Auto | 49 | **abgeleitet:** 98 ÷ 2 Personen |
-| Motorrad/Roller | 140 | **abgeleitet, kein UBA-Wert:** UK DESNZ 2024 Motorrad-Durchschnitt 114 g/km (nur direkte Emissionen) + ca. 25 % Vorkette (eigene Schätzung), 1 Person. Nur Roller < 125 cm³: ca. 105 (DESNZ klein 83 g/km + 25 %) |
-
-Hinweis: Der UBA-Pkw-Wert (164 g/Pkm) unterstellt 1,4 Personen pro Auto. Da Pendler
-meist allein fahren, wird er auf eine Person umgerechnet (164 × 1,4 ≈ 230 g/Pkm).
-Das E-Auto wird genauso umgerechnet (70 × 1,4 ≈ 98 g/Pkm). Der Verbrenner-Wert gilt auch für den Vergleichsbalken „alle mit dem Auto“.
-
-## Anreise-Dashboard
-
-- **Heute / Jahr:** eingespartes CO₂, Balken tatsächlich vs. alle mit dem Auto, Ø g CO₂ pro km,
-  heute die Beteiligung („erfasst X von Y“), im Jahr der Anteil klimafreundlicher Anreisen.
-- **Verkehrsmittel:** Anteil an allen Anreisen des Jahres. Bewusst nur fürs Jahr, nicht pro Tag,
-  damit sich einzelne Personen nicht erkennen lassen.
-- **Gefahrene Strecke / Mit Muskelkraft:** Jahres-km mit anschaulichem Vergleich (Luftlinie).
-  Die Vergleichslisten stehen in `server/src/commute/comparisons.ts`.
-- **Eingespartes CO₂ als Flüge** ab München, einfache Strecke, pro Person. Näherung:
-  Entfernung × 290 g/km (UBA Inlandsflug 2024) bzw. × 210 g/km (abgeleitet aus dem
-  UBA-Beispiel Frankfurt–New York).
-- **Ø g CO₂/km je Monat** als Verlauf, mit dem Vorjahresdurchschnitt als gestrichelter Linie
-  (sobald Daten aus dem Vorjahr vorliegen).
-- **Rekorde:** bester Tag nach Anteil klimafreundlich und längste Serie von Tagen mit
-  mindestens 50 % klimafreundlich. Gezählt werden nur Tage mit mindestens 5 Anreisen;
-  Tage ohne genug Daten (Wochenende) unterbrechen die Serie nicht.
-- Welche Verkehrsmittel als „klimafreundlich“ bzw. „Muskelkraft“ zählen, ist in der Verwaltung
-  einstellbar (Standard: zu Fuß, Rad, Bus, Bus + Bahn bzw. zu Fuß, Rad).
-
-## Verpflegungs-Dashboard
-
-### Essensplan (tagesgenau)
-
-Den Hauswirtschafts-Monatsplan (Excel, .xlsx) unverändert unter Verwaltung → „Essensplan“
-hochladen. Eine Datei darf mehrere Monate als Blätter enthalten. Ablauf:
-
-1. **Hochladen und prüfen:** Jedes sichtbare Blatt mit einer Tageszeile 1, 2, 3, … ist ein Monat.
-   - Monat: Feld „Monat:“, sonst aus dem Blattnamen (z. B. „Hauswirtschaftsplan Okt“).
-   - Jahr: Feld „Jahr:“, sonst Jahreszahl im Blattnamen, sonst aus den Wochentagen unter der
-     Tageszeile (Vorjahr, laufendes Jahr oder Folgejahr; eindeutig). Liegt das Jahr nicht im
-     laufenden Jahr, erscheint ein Hinweis.
-   - Zeilen über die Beschriftung in Spalte A: Anreise, Abreise, Frühstück, Mittagessen, Lunch,
-     Kaffee, Kuchen, Abendessen, Brotzeit. Pflicht: Frühstück, Mittagessen, Abendessen.
-     Leere Zellen zählen als 0.
-   - Ein Blatt wird abgelehnt, wenn Tage fehlen, die Wochentage nicht passen oder eine Zelle
-     keine ganze Zahl ≥ 0 enthält. Die übrigen Blätter lassen sich trotzdem übernehmen.
-   - Die ältere Vorlage „Dienstplan Hauswirtschaft“ ohne Zeile „Lunch“ wird weiter erkannt;
-     dort gilt Lunchpakete = Frühstück − Mittagessen.
-2. **Vorschau:** Summen je Monat und alle Tage. Hinweise (kein Fehler) z. B. bei mehr Abreisen
-   als Frühstück. Noch nichts gespeichert.
-3. **Übernehmen:** Die Monate werden vollständig ersetzt.
-4. **Korrigieren:** In der Liste der importierten Monate lassen sich einzelne Werte ohne neuen
-   Upload ändern. Ein späterer Upload desselben Monats überschreibt diese Korrekturen; die
-   Vorschau warnt davor.
-
-Regeln:
-- Nur Gäste; Essen der Mitarbeitenden (Reste) wird nicht gezählt.
-- Das Dashboard zählt nur Tage bis heute. Tage ohne Einträge im Planmonat zählen als 0.
-- CO₂ pro Mahlzeit = kg pro Verpflegungstag × Anteil der Mahlzeit. Voreinstellung: Frühstück
-  25 %, Mittagessen 40 %, Lunchpaket 40 %, Abendessen 35 %, Brotzeit 25 %, Kaffee 3 %,
-  Kuchen 8 %. Die Anteile sind Annahmen (grob nach Kalorien), keine belastbare Quelle, und in
-  der Verwaltung änderbar.
-- Kaffee und Kuchen zählen im Vergleich „mit Fleisch“ gleich, bringen also keine Ersparnis.
-
-### Pauschale (Monate ohne Essensplan)
-
-Einstellbar unter Verwaltung → „Verpflegung, Empfangsbildschirm & Datenschutz“:
-Übernachtungen mit Vollpension pro Jahr (Standard 20.000), geschlossene Monate (Standard
-Dezember), Bio-Anteil (Standard 50 %) und kg CO₂e pro Verpflegungstag. Der Jahreswert wird
-gleichmäßig auf die Öffnungstage verteilt (je Gast Frühstück, Lunchpaket, Abendessen). Im
-Dashboard steht in der Fußnote, welche Monate nach Plan und welche geschätzt sind.
-
-Vergleich: vegetarisch 3,81 kg vs. Mischkost mit mittlerem Fleischkonsum 5,63 kg CO₂e pro Tag
-(Scarborough u. a. 2014, *Climatic Change*, je 2.000 kcal). Für Bio wird bewusst kein
-CO₂-Vorteil angerechnet, da die Studienlage pro kg Lebensmittel uneinheitlich ist; angezeigt
-wird nur der Anteil.
-
-## Empfangsbildschirm
-
-Den Bildschirm auf `https://<server>/?reception` stellen. Dann wechseln Anreise- und
-Verpflegungs-Dashboard automatisch (Standard alle 30 s, in der Verwaltung einstellbar, 0 = aus).
-In der Kopfzeile zeigt ein Countdown, wann zum nächsten Dashboard gewechselt wird.
-Ohne `?reception` bleibt jede Seite stehen.
-
-## PV-Dashboard
-
-Datenquelle ist die lokale **Fronius Solar API** des Wechselrichters (Fronius Verto Plus, mit
-Fronius Smart Meter IP). Sie ist nur lesend und muss im Menü des Wechselrichters aktiviert werden
-(Kommunikation → Solar API). In der Verwaltung unter „PV-Anlage“ die IP-Adresse eintragen; mit
-`demo` läuft eine simulierte Anlage zum Testen. Der Server fragt jede Minute ab.
-
-- Fronius-Hybridgeräte liefern keine fertigen Tages-/Jahreswerte, nur Gesamtzähler. Der Server
-  speichert deshalb Tagessummen (Erzeugung, Netzbezug, Einspeisung) selbst. Ohne Zählerstand
-  wird die Energie aus der Leistung zwischen zwei Abfragen berechnet.
-- Eigenverbrauch = Erzeugung − Einspeisung; Hausverbrauch = Eigenverbrauch + Netzbezug.
-  Eigenverbrauchsquote = Eigenverbrauch / Erzeugung; Autarkiegrad = Eigenverbrauch / Hausverbrauch.
-- Vermiedenes CO₂ = Erzeugung × 344 g/kWh (UBA, Strommix 2025, erste Schätzung; einstellbar).
-- Das PV-Dashboard wird in den Seitenwechsel am Empfang aufgenommen, sobald eine Quelle eingetragen ist.
-- Fällt der Wechselrichter aus (z. B. nachts im Standby oder ohne Netz), zeigt „Jetzt“ „Keine
-  aktuellen Daten“; Ausfallzeiten fehlen in den Summen, sofern keine Zählerstände verfügbar sind.
-
-## Betrieb und Entwicklung
-
-Die Anwendung liegt in `server/` (NestJS, Node 26, pnpm). Befehle, Konfiguration und Deployment
-beschreibt [server/README.md](server/README.md). Produktiv läuft sie als systemd-Dienst `co2tracking`;
-jeder Tag `vX.Y.Z` wird über GitLab CI ausgeliefert, mit Datenbanksicherung, Health-Check und
-automatischem Zurückrollen.
-
-Die Uhrzeit des Servers muss stimmen, da das Datum (Zeitzone `ANREISE_TIMEZONE`, Standard
-Europe/Berlin) den Tag der Buchung bestimmt.
-
-## Tablets einrichten (Android)
-
-Empfohlen ist eine Kiosk-Browser-App, z. B. **Fully Kiosk Browser**:
-Start-URL `https://<server>/kiosk`, Kiosk-Modus an, Bildschirm dauerhaft an,
-Start beim Booten. Ohne Kiosk-App: Chrome öffnen, Seite aufrufen, „Zum Startbildschirm
-hinzufügen“ und Android-Bildschirmfixierung („App anpinnen“) nutzen.
-
-Beim ersten Aufruf fragt die Seite nach der Anmeldung (Konto mit Rolle `kiosk`, angelegt in der Verwaltung unter „Benutzer“). Danach bleibt das Tablet
-angemeldet, solange die Browserdaten (Cookies) nicht gelöscht werden.
-
-Ablauf am Tablet: Name antippen → Verkehrsmittel antippen (mit „← Zurück“ geht es zur
-Namensauswahl, falls die falsche Person gewählt wurde) → Bestätigung mit Knopf
-„Rückgängig? 20 s“ und „Fertig“. Der Countdown läuft ab, bei 0 s erscheint wieder die
-Namensauswahl. „Rückgängig“ storniert die Buchung, „Fertig“ springt sofort zur
-Namensauswahl (für die nächste Person). Auf der Verkehrsmittel-Seite geht es nach
-20 s ohne Eingabe ebenfalls zurück zur Namensauswahl. Die Seite und lädt sich alle 15 Minuten neu, damit Änderungen aus der
-Verwaltung ankommen.
-
-## Selbsteintragung durch Mitarbeitende
-
-Unter Verwaltung → Mitarbeitende → „Link zum Selbsteintragen“ steht ein Link mit einem
-zufälligen Code (z. B. `https://<server>/signup/fJ0H0I_g9wER`). Diesen an die Mitarbeitenden
-geben, z. B. per Mail oder Aushang mit QR-Code.
-
-- Die Seite fragt nur „Welcher Name soll angezeigt werden?“ und „Wie weit fährst du jeden Tag?
-  Hin- und Rückfahrt, in km“. Spitznamen sind ausdrücklich erwünscht.
-- Sie kann nur neue Einträge anlegen, nichts anzeigen oder ändern. Doppelte Namen werden
-  abgelehnt (Groß-/Kleinschreibung egal), Strecke 0–400 km, Name höchstens 30 Zeichen.
-- Neue Einträge erscheinen sofort auf dem Tablet und sind in der Verwaltung als „selbst
-  eingetragen“ markiert. Korrekturen und Löschen nur in der Verwaltung.
-- Wer den Link kennt, kann Namen anlegen. Ist er in falsche Hände geraten: „Neuen Link
-  erzeugen“, der alte Link liefert dann „nicht gefunden“.
-
-## Hinweis auf dem Tablet
-
-In der Verwaltung ganz oben („Hinweis auf dem Tablet“) lässt sich ein kurzer Text (max. 400 Zeichen)
-eingeben, der auf der Erfassungsseite unter den Namen erscheint, z. B. eine Ankündigung oder ein
-Hinweis auf eine Baustelle. Optional mit Enddatum, danach wird er automatisch ausgeblendet. Die
-Tablets laden die Seite alle 15 Minuten neu und übernehmen Änderungen spätestens dann.
-
-## Erste Schritte nach der Installation
-
-1. Beim ersten Start mit leerer Datenbank legen `ANREISE_ADMIN_USERNAME` (Standard `admin`) und
-   `ANREISE_ADMIN_PASSWORD` das erste Verwaltungskonto an.
-2. `https://<server>/admin` öffnen und anmelden; unter „Benutzer“ je Tablet ein Konto mit der
-   Rolle `kiosk` anlegen.
-3. Strecken prüfen. Vorbelegt sind Niko 18 km, Angela 74 km, Marlene 34 km
-   (jeweils hin + zurück). Diese Startwerte werden nur beim allerersten Start mit leerer
-   Datenbank übernommen; spätere Änderungen erfolgen in der Verwaltung.
-   Personen ohne Strecke erscheinen nicht auf dem Tablet.
-4. Die Faktoren prüfen.
+- **English in code, German in the UI.** All user-visible text comes from `locales/<locale>/*.json`
+  (file name = first key segment, e.g. `home.json` → `home.title`). Templates use `t()`, `fmtNumber()`,
+  `fmtDate()`. Client scripts get their keys through `clientMessages([...])` and `public/js/i18n.js`.
+  Tests fail on missing keys and on literal text in templates.
+- **Validation with Zod.** Request data: `@Body({ schema })`, `@Query({ schema })`, `@Param('id', { schema })`.
+  Responses and view models: `@ResponseSchema(schema)` on every route (a test enforces it). Use
+  `z.strictObject`, so leaked fields fail instead of reaching the client. JSON responses use codecs
+  (`plainDate`, `yearMonth`) and are encoded; view models keep Temporal values for the templates.
+- **Temporal, never `Date`.** The current time comes only from `ClockService` (lint rules enforce both).
+  Tests use `FixedClock` (`test/helpers/fixed-clock.ts`).
+- **Errors** are translated by `HttpExceptionFilter`: JSON for `/api/*`, an error page otherwise. Throw
+  `AppError(status, code)` with a key under `errors.<code>`.
+- **Assets** are served locally (`/static/`, `/static/vendor/bootstrap/`, `/static/vendor/uplot/`); the CSP
+  allows no inline scripts or styles, so page scripts live in `public/js/` and data is passed as
+  `<script type="application/json">` via `json()`.
+- **No access logs** (privacy): Fastify's request logger stays off.
+- **Auth.** Every route needs either `@Public()` or `@RequirePermissions(...Permission)`
+  (`src/auth/role.ts`); a route with neither is denied, so a forgotten decorator fails closed.
+  `@RequirePermissions()` with no arguments means "any logged-in role" (e.g. `/logout`). Roles
+  (`admin`, `housekeeping`, `kiosk`) map to permissions; controllers check permissions, never roles.
+  Sessions are server-side (`sessions` table, see `src/auth/session-store.ts`), so they survive a
+  restart and can be revoked. POST/DELETE routes that aren't `@Public()` also need `@UseGuards(CsrfGuard)`.
+- **Commute booking durability** (`src/commute/`). `POST /api/arrivals` commits the booking and an
+  idempotency receipt (`arrival_receipts`: just a client-chosen `bookingId` and the day, never the
+  employee or mode) in one transaction before answering, so a retry with the same `bookingId` is
+  recognised rather than counted twice. Only today or yesterday are bookable. Undo tokens
+  (`UndoStore`) live only in memory and carry no name; after a restart a booking can no longer be
+  undone, but it is never lost. The kiosk page's outbox (`public/js/kiosk.js`) saves a booking to
+  `localStorage` before attempting to send it, for the same reason.
+- **Dashboards and rotation** (`src/dashboards/`). `/`, `/dashboard/anreise`, `/dashboard/verpflegung` and
+  `/ernaehrung` 301-redirect to the new English paths; `rotation.ts` decides the reception screen's next
+  page and countdown, active only with `?reception` (or the legacy `?empfang`) in the URL. The commute
+  dashboard (`views/pages/dashboard-commute.njk`, `public/js/dashboard-commute.js`) polls
+  `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; the meals
+  dashboard (`dashboard-meals.js`) polls `GET /api/dashboard/meals`, the PV dashboard (`dashboard-pv.js`)
+  `GET /api/dashboard/pv` (uPlot curve of today and monthly bars).
+- **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
+  `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
+  `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, checkboxes are `.check` (not
+  `.form-check`/`.form-check-input`, which no longer exist), and there is no
+  `.text-*`/`.bg-*`/`.display-*`/`.card-title` from Bootstrap 5 — use `.fg-*`/`.bg-*` (the new layer/theme
+  scale) and the `.fs-*` step scale instead. Before using a class, grep `node_modules/bootstrap/dist/css/bootstrap.css`
+  for it; nothing else catches a class that silently doesn't exist.
+- **Admin forms** (`src/admin/`, `views/pages/admin.njk`). One page, sections hidden per-permission (see
+  `AdminController`); each row is its own `<form>` targeted by other inputs via the HTML `form="id"`
+  attribute, same trick `anreise/app.py`'s templates used, so a table of editable rows needs only one
+  `<form>` per row. Dangerous actions (delete, revoke, renew) use a translated `data-confirm="…"` attribute
+  instead of an inline `onclick`, which strict CSP blocks; `public/js/admin.js` adds the `confirm()` gate.
+  A group of same-named checkboxes (`closedMonths`, `roles`) decodes to a string, a string array, or
+  nothing depending on how many are checked - `checkboxGroup()` in `common/validation/schemas.ts`
+  normalizes that. Deactivating a user (or an admin revoking one specific session) takes effect on the
+  very next request: `PermissionsGuard` re-checks the live `users.active` flag every time, it does not
+  trust the session's cached roles alone. Removing the `admin` role or the last active admin's active flag
+  is refused (`UsersService.countActiveAdmins`), so the admin UI can never lock everyone out.
+- **Self-signup** (`src/signup/`, not in the original plan - added on request). `GET/POST /signup/:token`
+  is public and only ever inserts a new `employees` row (`EmployeesService.addSelf`); the token is compared
+  with `timingSafeEqual` and can be renewed from the admin Employees section if it leaks. A raw (non-JSON,
+  non-view) response, like the CSV export, needs `@RawResponse()` instead of `@ResponseSchema` to pass the
+  "every route documents its response" check.
+- **Meal plan** (`src/meals/`). `meal-plan-parser.ts` ports `anreise/essensplan.py` on top of exceljs: rows are
+  found by their German labels (`sheet-vocabulary.de.ts`, an input format, not UI text), merged-over cells read
+  as empty and formulas as their cached result, matching openpyxl's read-only mode. The parser returns message
+  _codes_ with parameters; `meal-plan-messages.ts` translates them. Upload (`POST /admin/meal-plans`, multipart,
+  5 MB) only renders a preview, the plans travel back as JSON in a hidden field and are re-validated by Zod on
+  `…/confirm`, which replaces whole months. `meal_imports` timestamps keep Flask's local `YYYY-MM-DDTHH:MM`
+  format so a rollback still reads them. `nutrition.ts` is the pure port of `db.py`'s `nutrition()`. Multipart
+  fields are attached to the body as plain values (`app.factory.ts`), so `@Body({ schema })` and the CSRF check
+  work as for urlencoded forms. Housekeeping (`mealPlan:manage`) sees only this section of `/admin`.
+- **PV** (`src/pv/`). `PvCollector` polls the source from the `pv_source` setting (inverter host, `demo`, or
+  empty = off) every `ANREISE_PV_INTERVAL_SECONDS` (default 60) via `@nestjs/schedule`; it re-reads the setting on
+  every poll and never runs under `NODE_ENV=test` or with `ANREISE_PV_COLLECTOR=0` (tests call `poll()`
+  directly). `pv-recorder.ts` ports `pv.py`'s `record()`: energy from counter deltas, otherwise from power
+  integrated over gaps up to 15 minutes; samples are kept 3 days. Days and today's curve use the local day
+  in `ANREISE_TIMEZONE` (a DST day is 23 or 25 hours). The `pv_*` tables are `pv.py`'s schema unchanged
+  (`0002_pv.sql`). Note that better-sqlite3 binds JS numbers as REAL, so integer arithmetic on bound parameters
+  in SQL needs a `CAST(? AS INTEGER)`.

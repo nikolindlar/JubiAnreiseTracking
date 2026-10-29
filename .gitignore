@@ -1,7 +1,7 @@
-*.sqlite3
-secret_key
+node_modules/
+dist/
+coverage/
 .env
-.pytest_cache/
-server/anreise.sqlite3-shm
-server/anreise.sqlite3-wal
-node_modules
+*.sqlite3
+anreise.sqlite3-shm
+anreise.sqlite3-wal
