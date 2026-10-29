@@ -1,7 +1,6 @@
 import { Body, Controller, Param, Post, Redirect, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { checkbox, decimalInput, idParam } from "../common/validation/schemas.js";
@@ -21,7 +20,6 @@ const updateBody = z.object({
 /** Modes/factors section of /admin (anreise/app.py's /verwaltung/verkehrsmittel/…). */
 @Controller("admin/modes")
 @RequirePermissions(Permission.ModesManage)
-@UseGuards(CsrfGuard)
 export class ModesController {
   constructor(private readonly modes: ModesService) {}
 

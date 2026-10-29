@@ -61,7 +61,7 @@ in the repository root tests every push. For each tag `vX.Y.Z` it builds the rel
   `@RequirePermissions()` with no arguments means "any logged-in role" (e.g. `/logout`). Roles
   (`admin`, `housekeeping`, `kiosk`) map to permissions; controllers check permissions, never roles.
   Sessions are server-side (`sessions` table, see `src/auth/session-store.ts`), so they survive a
-  restart and can be revoked. POST/DELETE routes that aren't `@Public()` also need `@UseGuards(CsrfGuard)`.
+  restart and can be revoked. POST/DELETE routes that aren't `@Public()` also need ``.
 - **Commute booking durability** (`src/commute/`). `POST /api/arrivals` commits the booking and an
   idempotency receipt (`arrival_receipts`: just a client-chosen `bookingId` and the day, never the
   employee or mode) in one transaction before answering, so a retry with the same `bookingId` is

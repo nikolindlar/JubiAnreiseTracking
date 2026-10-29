@@ -26,6 +26,7 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 /** Everything that is not a Nest module: Fastify plugins, assets, view engine. Shared with the tests. */
 export async function configureApp(app: NestFastifyApplication): Promise<void> {
   const config = app.get<AppConfig>(APP_CONFIG);
+  app.enableCsrfProtection();
 
   // Before the view engine, see registerI18nHooks
   registerI18nHooks(app.getHttpAdapter().getInstance(), app.get(I18nService));

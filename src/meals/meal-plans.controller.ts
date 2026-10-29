@@ -15,7 +15,6 @@ import {
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { ClockService } from "../common/clock/clock.service.js";
@@ -209,7 +208,7 @@ export class MealPlansController {
   ) {}
 
   @Post()
-  @UseGuards(CsrfGuard)
+
   @HttpCode(200)
   @Render("pages/meal-plan-preview")
   @ResponseSchema(previewViewModel)
@@ -299,7 +298,7 @@ export class MealPlansController {
   }
 
   @Post("confirm")
-  @UseGuards(CsrfGuard)
+
   @Redirect(ADMIN_SECTION)
   confirm(@Body({ schema: confirmBody }) body: z.output<typeof confirmBody>): void {
     const now = nowWallTime(this.clock.now());
@@ -343,7 +342,7 @@ export class MealPlansController {
 
   // Not @Render: success redirects (POST-redirect-GET), invalid values re-render the form with what was typed.
   @Post(":month")
-  @UseGuards(CsrfGuard)
+
   @RawResponse()
   async correct(
     @Param("month", { schema: monthParam }) month: Temporal.PlainYearMonth | undefined,
@@ -393,7 +392,7 @@ export class MealPlansController {
   }
 
   @Post(":month/delete")
-  @UseGuards(CsrfGuard)
+
   @Redirect(ADMIN_SECTION)
   delete(@Param("month", { schema: monthParam }) month: Temporal.PlainYearMonth | undefined): void {
     if (!month) {

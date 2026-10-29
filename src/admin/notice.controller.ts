@@ -1,7 +1,6 @@
 import { Body, Controller, Post, Redirect, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { plainDate } from "../common/validation/schemas.js";
@@ -20,7 +19,6 @@ const updateBody = z.object({
 /** Kiosk notice section of /admin (anreise/app.py's /verwaltung/hinweis). */
 @Controller("admin/notice")
 @RequirePermissions(Permission.NoticeManage)
-@UseGuards(CsrfGuard)
 export class NoticeController {
   constructor(private readonly settings: SettingsService) {}
 

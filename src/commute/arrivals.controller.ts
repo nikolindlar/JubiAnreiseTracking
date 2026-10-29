@@ -10,7 +10,6 @@ import {
 } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { ResponseSchema } from "../common/validation/response-schema.decorator.js";
@@ -50,7 +49,7 @@ export class ArrivalsController {
 
   @Post()
   @RequirePermissions(Permission.ArrivalBook)
-  @UseGuards(CsrfGuard)
+
   @ResponseSchema(bookArrivalResponse)
   book(
     @Body({ schema: bookArrivalBody }) body: z.output<typeof bookArrivalBody>,
@@ -74,7 +73,7 @@ export class ArrivalsController {
 
   @Delete(":bookingId")
   @RequirePermissions(Permission.ArrivalBook)
-  @UseGuards(CsrfGuard)
+
   @ResponseSchema(undoArrivalResponse)
   undo(
     @Param("bookingId", { schema: z.string().min(1).max(64) }) bookingId: string,

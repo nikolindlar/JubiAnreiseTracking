@@ -11,7 +11,6 @@ import {
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission, Role } from "../auth/role.js";
 import { SqliteSessionStore } from "../auth/session-store.js";
@@ -50,7 +49,6 @@ function isUniqueViolation(error: unknown): boolean {
  */
 @Controller("admin/users")
 @RequirePermissions(Permission.UsersManage)
-@UseGuards(CsrfGuard)
 export class UsersController {
   constructor(
     private readonly users: UsersService,

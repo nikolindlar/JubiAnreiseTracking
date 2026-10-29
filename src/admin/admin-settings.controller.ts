@@ -1,7 +1,6 @@
-import { Body, Controller, Post, Redirect, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Redirect } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { checkboxGroup, decimalInput } from "../common/validation/schemas.js";
@@ -33,7 +32,6 @@ const updateBody = z.object({
 /** Meals/reception/privacy settings section of /admin (anreise/app.py's /verwaltung/einstellungen). */
 @Controller("admin/settings")
 @RequirePermissions(Permission.SettingsManage)
-@UseGuards(CsrfGuard)
 export class AdminSettingsController {
   constructor(private readonly settings: SettingsService) {}
 

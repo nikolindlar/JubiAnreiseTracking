@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  Redirect,
-  Render,
-  Res,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Redirect, Render, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 
@@ -16,7 +6,6 @@ import { minutes, seconds, Throttle } from "@nestjs/throttler";
 import { ClockService } from "../common/clock/clock.service.js";
 import { ResponseSchema } from "../common/validation/response-schema.decorator.js";
 import { isKioskOnly, KIOSK_SESSION_MS, TWELVE_HOURS_MS } from "./auth.fastify.js";
-import { CsrfGuard } from "./csrf.guard.js";
 import { Public } from "./public.decorator.js";
 import { RequirePermissions } from "./require-permissions.decorator.js";
 import { landingPage } from "./role.js";
@@ -97,7 +86,7 @@ export class AuthController {
       limit: 10,
     },
   })
-  @UseGuards(CsrfGuard)
+
   @Redirect("/login")
   async login(
     @Body({ schema: loginBody }) body: z.output<typeof loginBody>,
@@ -124,7 +113,7 @@ export class AuthController {
 
   @Post("/logout")
   @RequirePermissions()
-  @UseGuards(CsrfGuard)
+
   @Redirect("/login")
   async logout(@Res({ passthrough: true }) reply: FastifyReply): Promise<{ url: string }> {
     const request = reply.request as FastifyRequest;

@@ -1,7 +1,6 @@
 import { Body, Controller, Param, Post, Redirect, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { checkbox, decimalInput, idParam } from "../common/validation/schemas.js";
@@ -23,7 +22,6 @@ const updateBody = z.object({
 /** Employees section of /admin (anreise/app.py's /verwaltung/mitarbeitende…). */
 @Controller("admin/employees")
 @RequirePermissions(Permission.EmployeesManage)
-@UseGuards(CsrfGuard)
 export class EmployeesController {
   constructor(
     private readonly employees: EmployeesService,

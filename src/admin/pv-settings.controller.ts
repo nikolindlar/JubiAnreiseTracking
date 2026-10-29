@@ -1,7 +1,6 @@
 import { Body, Controller, Post, Redirect, UseGuards } from "@nestjs/common";
 import { z } from "zod";
 
-import { CsrfGuard } from "../auth/csrf.guard.js";
 import { RequirePermissions } from "../auth/require-permissions.decorator.js";
 import { Permission } from "../auth/role.js";
 import { decimalInput } from "../common/validation/schemas.js";
@@ -17,7 +16,6 @@ const updateBody = z.object({
 /** PV settings section of /admin (anreise/app.py's /verwaltung/pv); the collector re-reads them on every poll. */
 @Controller("admin/pv")
 @RequirePermissions(Permission.PvManage)
-@UseGuards(CsrfGuard)
 export class PvSettingsController {
   constructor(private readonly settings: SettingsService) {}
 
