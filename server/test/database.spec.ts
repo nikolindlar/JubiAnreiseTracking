@@ -85,6 +85,24 @@ describe('database', () => {
     sqlite.close();
   });
 
+  it('converts the seeded emoji mode icons to Bootstrap Icons names, leaving custom icons alone', () => {
+    const sqlite = new Database(':memory:');
+    sqlite.exec(`
+      CREATE TABLE modes (id INTEGER PRIMARY KEY, label TEXT NOT NULL, icon TEXT NOT NULL DEFAULT '',
+        factor_g REAL NOT NULL, source TEXT NOT NULL DEFAULT '', sort INTEGER NOT NULL DEFAULT 0,
+        active INTEGER NOT NULL DEFAULT 1, is_baseline INTEGER NOT NULL DEFAULT 0);
+      INSERT INTO modes (label, icon, factor_g) VALUES ('Bus + Bahn', '🚌🚆', 67), ('Motorrad', '🏍️', 140),
+        ('Tretroller', '🛴', 0);
+    `);
+    migrateAndSeed(sqlite);
+    expect(sqlite.prepare('SELECT label, icon FROM modes ORDER BY id').all()).toEqual([
+      { label: 'Bus + Bahn', icon: 'bus-front train-front' },
+      { label: 'Motorrad', icon: 'scooter' },
+      { label: 'Tretroller', icon: '🛴' },
+    ]);
+    sqlite.close();
+  });
+
   it('opens a taken-over production database unchanged (custom data survives)', () => {
     const sqlite = new Database(':memory:');
     migrateAndSeed(sqlite); // first start, as if deployed once already

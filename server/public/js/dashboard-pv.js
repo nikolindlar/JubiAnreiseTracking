@@ -1,14 +1,10 @@
 import uPlot from '/static/vendor/uplot/uPlot.esm.js';
 
+import { themeColor, themedAxis } from './chart-theme.js';
 import { createTranslator, formatNumber, locale } from './i18n.js';
 
 const t = createTranslator();
 const SLOT_S = 15 * 60;
-
-/** Resolves a Bootstrap CSS variable to its computed value, for canvas colors uPlot can't read from CSS. */
-function themeColor(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -141,8 +137,8 @@ function renderCurve(d) {
       cursor: { show: false },
       scales: { x: { time: false, range: [d.dayStart, d.dayEnd] }, y: { range: (_, __, max) => [0, Math.max(1, max * 1.1)] } },
       axes: [
-        { splits: () => ticks, values: (_, values) => values.map((ts) => clockTime(ts, d.timeZone)) },
-        { label: t('dashboards.pv.today.yAxis'), values: (_, values) => values.map((v) => one(v)) },
+        themedAxis({ splits: () => ticks, values: (_, values) => values.map((ts) => clockTime(ts, d.timeZone)) }),
+        themedAxis({ label: t('dashboards.pv.today.yAxis'), values: (_, values) => values.map((v) => one(v)) }),
       ],
       series: [
         {},
@@ -204,8 +200,8 @@ function renderMonths(d) {
       cursor: { show: false },
       scales: { x: { time: false, range: [0.5, 12.5] }, y: { range: (_, __, max) => [0, Math.max(1, max * 1.15)] } },
       axes: [
-        { splits: () => xs, values: (_, ticks) => ticks.map(monthName) },
-        { label: t('dashboards.pv.months.yAxis'), values: (_, ticks) => ticks.map((v) => whole(v)) },
+        themedAxis({ splits: () => xs, values: (_, ticks) => ticks.map(monthName) }),
+        themedAxis({ label: t('dashboards.pv.months.yAxis'), values: (_, ticks) => ticks.map((v) => whole(v)) }),
       ],
       series,
     },

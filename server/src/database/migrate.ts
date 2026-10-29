@@ -53,6 +53,7 @@ export function migrateAndSeed(sqlite: Database.Database): void {
   sqlite.exec(readFileSync(join(MIGRATIONS_DIR, '0000_baseline.sql'), 'utf8'));
   sqlite.exec(readFileSync(join(MIGRATIONS_DIR, '0001_auth_and_receipts.sql'), 'utf8'));
   sqlite.exec(readFileSync(join(MIGRATIONS_DIR, '0002_pv.sql'), 'utf8'));
+  sqlite.exec(readFileSync(join(MIGRATIONS_DIR, '0003_mode_icons.sql'), 'utf8'));
 
   const addedModeColumns = addColumnsIfMissing(sqlite, 'modes', {
     is_green: 'is_green INTEGER NOT NULL DEFAULT 0',

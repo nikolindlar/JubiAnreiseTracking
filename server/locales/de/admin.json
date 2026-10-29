@@ -46,6 +46,8 @@
   "modes": {
     "heading": "Verkehrsmittel & Emissionsfaktoren",
     "hint": "Faktor in g CO₂-Äquivalente pro Personenkilometer. Änderungen gelten nur für neue Anreisen – bereits erfasste Werte bleiben unverändert. „Vergleich“ markiert das Verkehrsmittel für den Balken „alle mit dem Auto“. „Klimafreundlich“ zählt für den Anteil und die Rekorde, „Muskelkraft“ für die Strecke zu Fuß/Rad im Anreise-Dashboard.",
+    "iconHint": "Symbol: Name eines Icons aus Bootstrap Icons, mehrere durch Leerzeichen getrennt (z. B. „bus-front train-front“). Alle Namen unter",
+    "iconLink": "icons.getbootstrap.com",
     "iconHeader": "Symbol",
     "labelHeader": "Bezeichnung",
     "factorHeader": "g/Pkm",

@@ -1,4 +1,5 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('signup.title') }} · {{ t('common.appName') }}{% endblock %}
 
@@ -8,32 +9,40 @@
 {% endblock %}
 
 {% block body %}
-<main class="container login-card py-5">
-  <h1 class="h3 mb-3">{{ t('signup.title') }}</h1>
-
-  {% if done %}
-    <p class="fs-lg">{{ t('signup.doneTitle') }} <strong>{{ done }}</strong> {{ t('signup.doneText') }}</p>
-    <p class="fg-2">{{ t('signup.doneHint') }}</p>
-    <p><a href="." class="btn-link ps-0">{{ t('signup.addAnother') }}</a></p>
-  {% else %}
-    <p class="fg-2">{{ t('signup.intro') }}</p>
-    {% if error %}<div class="alert theme-danger" role="alert">{{ error }}</div>{% endif %}
-    <form method="post">
-      <div class="mb-3">
-        <label class="form-label" for="name">{{ t('signup.nameLabel') }}</label>
-        <input class="form-control" id="name" name="name" value="{{ name }}" maxlength="{{ nameMax }}" required
-               autocomplete="off" autocapitalize="words" {{ 'autofocus' if not error }}>
-        <p class="form-text">{{ t('signup.nameHint') }}</p>
-      </div>
-      <div class="mb-3">
-        <label class="form-label" for="distanceKm">{{ t('signup.distanceLabel') }}</label>
-        <input class="form-control" id="distanceKm" name="distanceKm" value="{{ distanceKm }}" inputmode="decimal"
-               required autocomplete="off" placeholder="{{ t('signup.distancePlaceholder') }}">
-        <p class="form-text">{{ t('signup.distanceHint') }}</p>
-      </div>
-      <button class="btn-solid theme-primary" type="submit">{{ t('signup.submit') }}</button>
-    </form>
-    <p class="form-text mt-3">{{ t('signup.privacyHint') }}</p>
-  {% endif %}
+<main class="container narrow-page py-5">
+  <div class="text-center mb-4">
+    <span class="page-icon fg-success mb-3">{{ ui.icon('person-plus') }}</span>
+    <p class="fg-2 mb-1">{{ t('common.appName') }}</p>
+    <h1 class="h3 mb-0">{{ t('signup.title') }}</h1>
+  </div>
+  <div class="card">
+    <div class="card-body p-4">
+    {% if done %}
+      <p class="fs-lg mb-0 d-flex align-items-start gap-2">{{ ui.icon('check-circle-fill', 'fg-success') }}
+        <span>{{ t('signup.doneTitle') }} <strong>{{ done }}</strong> {{ t('signup.doneText') }}</span></p>
+      <p class="fg-2 mb-0">{{ t('signup.doneHint') }}</p>
+      <div><a href="." class="btn-outline theme-primary d-inline-flex align-items-center gap-2">{{ ui.icon('plus-lg') }}{{ t('signup.addAnother') }}</a></div>
+    {% else %}
+      <p class="fg-2 mb-0">{{ t('signup.intro') }}</p>
+      {% if error %}<div class="alert theme-danger d-flex align-items-center gap-2 mb-0" role="alert">{{ ui.icon('exclamation-triangle') }}{{ error }}</div>{% endif %}
+      <form method="post" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label" for="name">{{ t('signup.nameLabel') }}</label>
+          <input class="form-control" id="name" name="name" value="{{ name }}" maxlength="{{ nameMax }}" required
+                 autocomplete="off" autocapitalize="words" {{ 'autofocus' if not error }}>
+          <p class="form-text mb-0">{{ t('signup.nameHint') }}</p>
+        </div>
+        <div>
+          <label class="form-label" for="distanceKm">{{ t('signup.distanceLabel') }}</label>
+          <input class="form-control" id="distanceKm" name="distanceKm" value="{{ distanceKm }}" inputmode="decimal"
+                 required autocomplete="off" placeholder="{{ t('signup.distancePlaceholder') }}">
+          <p class="form-text mb-0">{{ t('signup.distanceHint') }}</p>
+        </div>
+        <button class="btn-solid theme-primary d-inline-flex align-items-center justify-content-center gap-2" type="submit">{{ ui.icon('send') }}{{ t('signup.submit') }}</button>
+      </form>
+    {% endif %}
+    </div>
+  </div>
+  {% if not done %}<p class="form-text mt-3 d-flex align-items-start gap-2">{{ ui.icon('shield-lock') }}<span>{{ t('signup.privacyHint') }}</span></p>{% endif %}
 </main>
 {% endblock %}

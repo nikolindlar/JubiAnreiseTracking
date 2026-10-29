@@ -1,0 +1,26 @@
+{#- Dashboard page header. Set before including: page ('commute' | 'meals' | 'pv'), pageTitle, pageIcon. -#}
+{% import "partials/ui.njk" as ui %}
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h1 class="h2 mb-0 d-flex flex-wrap align-items-center gap-3">
+    <span class="tile-icon fs-xl fg-success">{{ ui.icon(pageIcon) }}</span>{{ pageTitle }}
+    {% if page == 'pv' %}<span class="badge theme-warning fs-sm" id="demo-badge" hidden>{{ t('dashboards.pv.demoBadge') }}</span>{% endif %}
+  </h1>
+  <div class="d-flex flex-wrap align-items-center gap-3">
+    <p class="mb-0 fg-2" id="dash-date"></p>
+    {% include "partials/rotation.njk" %}
+    {% if not reception %}
+    <nav class="nav nav-pills">
+      {% for item in [
+        { page: 'commute', icon: 'signpost-split', label: t('dashboards.commute.name') },
+        { page: 'meals', icon: 'egg-fried', label: t('dashboards.meals.name') },
+        { page: 'pv', icon: 'sun', label: t('dashboards.pv.name') }
+      ] %}
+        <a class="nav-link d-flex align-items-center gap-2{{ ' active' if item.page == page }}" href="/dashboard/{{ item.page }}"
+           title="{{ item.label }}" {{ 'aria-current="page"' | safe if item.page == page }}>
+          {{ ui.icon(item.icon) }}<span class="d-none xl:d-inline">{{ item.label }}</span></a>
+      {% endfor %}
+      <a class="nav-link d-flex align-items-center gap-2" href="/admin" title="{{ t('admin.title') }}">{{ ui.icon('gear') }}</a>
+    </nav>
+    {% endif %}
+  </div>
+</header>

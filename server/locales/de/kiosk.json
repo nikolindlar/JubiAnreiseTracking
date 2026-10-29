@@ -9,6 +9,7 @@
   "undo": "Rückgängig",
   "undoIn": "Rückgängig ({{seconds}} s)",
   "undone": "Rückgängig gemacht.",
+  "close": "Schließen",
   "error": "Das hat nicht geklappt. Bitte erneut versuchen.",
   "offline": "Kein Netzwerk – wird gespeichert und automatisch nachgereicht."
 }

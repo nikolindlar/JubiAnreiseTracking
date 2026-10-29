@@ -14,6 +14,8 @@ const dashboardQuery = z.object({
 type DashboardQuery = z.output<typeof dashboardQuery>;
 
 const dashboardViewModel = z.strictObject({
+  /** The reception screen (?reception): no navigation links, just the rotation. */
+  reception: z.boolean(),
   rotateSeconds: z.number(),
   nextUrl: z.string(),
   nextName: z.string(),
@@ -104,6 +106,11 @@ export class DashboardsController {
   private page(current: DashboardPage, query: DashboardQuery, req: FastifyRequest): DashboardViewModel {
     const reception = query.reception !== undefined || query.empfang !== undefined;
     const context = screenContext(current, this.settings.get(), reception);
-    return { rotateSeconds: context.rotateSeconds, nextUrl: context.nextUrl, nextName: pageName(req, context.nextPage) };
+    return {
+      reception,
+      rotateSeconds: context.rotateSeconds,
+      nextUrl: context.nextUrl,
+      nextName: pageName(req, context.nextPage),
+    };
   }
 }

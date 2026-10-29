@@ -1,17 +1,20 @@
 {#- Base layout. No literal UI text in templates: everything goes through t(). -#}
 <!doctype html>
-<html lang="{{ locale }}" data-bs-theme="{% block theme %}light{% endblock %}">
+<html lang="{{ locale }}" data-bs-theme="{% block theme %}dark{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>{% block title %}{{ t('common.appName') }}{% endblock %}</title>
   <link rel="stylesheet" href="/static/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/vendor/bootstrap-icons/bootstrap-icons.min.css">
   {% block head %}{% endblock %}
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body class="{% block bodyClass %}{% endblock %}">
   {% block body %}{% endblock %}
-  <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  {#- Bootstrap 6 ships its bundle as an ES module -#}
+  <script type="module" src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

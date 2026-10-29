@@ -1,25 +1,27 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('mealPlan.preview.title') }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container-fluid py-3 px-3 md:px-4">
-  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <h1 class="h2 mb-0">{{ t('mealPlan.preview.title') }}</h1>
-    <nav><a href="/admin#essensplan">{{ t('mealPlan.backToAdmin') }}</a></nav>
-  </header>
+{% call ui.navbar(t('admin.title')) %}
+  {{ ui.navLink('/admin#essensplan', 'arrow-left', t('mealPlan.backToAdmin')) }}
+{% endcall %}
+
+<main class="container-fluid pb-5 px-3 md:px-4">
+  <h1 class="h3 mb-3 d-flex align-items-center gap-2">{{ ui.icon('file-earmark-spreadsheet', 'fg-primary') }}{{ t('mealPlan.preview.title') }}</h1>
 
   {% if error %}
-  <div class="alert theme-danger">
+  <div class="alert theme-danger d-flex gap-2">{{ ui.icon('exclamation-octagon') }}<div>
     <strong>{% if filename %}{{ t('mealPlan.preview.fileFailed', { filename: filename }) }}{% else %}{{ t('mealPlan.preview.fileFailedNoName') }}{% endif %}</strong><br>
     {{ error }}
-  </div>
+  </div></div>
   <p><a href="/admin#essensplan">{{ t('mealPlan.preview.uploadOther') }}</a></p>
   {% else %}
   <p class="fg-2">{{ t('mealPlan.preview.hint', { filename: filename }) }}</p>
 
   {% for e in sheetErrors %}
-  <div class="alert theme-danger"><strong>{{ t('mealPlan.preview.sheetSkipped', { sheet: e.sheet }) }}</strong> {{ e.message }}</div>
+  <div class="alert theme-danger d-flex gap-2">{{ ui.icon('exclamation-octagon') }}<div><strong>{{ t('mealPlan.preview.sheetSkipped', { sheet: e.sheet }) }}</strong> {{ e.message }}</div></div>
   {% endfor %}
 
   {% if plans.length %}
@@ -53,14 +55,14 @@
   </div>
 
   {% for p in plans %}{% if p.replaceNotice %}
-  <div class="alert theme-warning">{{ p.replaceNotice }}</div>
+  <div class="alert theme-warning d-flex gap-2">{{ ui.icon('exclamation-triangle') }}<div>{{ p.replaceNotice }}</div></div>
   {% endif %}{% endfor %}
 
   <form method="post" action="/admin/meal-plans/confirm" class="d-flex flex-wrap align-items-center gap-3 mb-4">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
     <input type="hidden" name="filename" value="{{ filename }}">
     <input type="hidden" name="data" value="{{ data }}">
-    <button class="btn-solid theme-primary" type="submit">{{ confirmLabel }}</button>
+    <button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ ui.icon('check-lg') }}{{ confirmLabel }}</button>
     <a href="/admin#essensplan">{{ t('mealPlan.preview.cancel') }}</a>
   </form>
 
@@ -68,10 +70,10 @@
   <h2 class="h4 mt-4">{{ p.label }} <span class="fs-sm fg-2">{{ t('mealPlan.preview.sheet', { sheet: p.sheet }) }}</span></h2>
   {% for n in p.notes %}<p class="fg-2">{{ n }}</p>{% endfor %}
   {% if p.warnings.length %}
-  <div class="alert theme-warning">
+  <div class="alert theme-warning d-flex gap-2">{{ ui.icon('exclamation-triangle') }}<div>
     <p class="mb-1">{{ t('mealPlan.preview.warningsIntro') }}</p>
     <ul class="mb-0">{% for w in p.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
-  </div>
+  </div></div>
   {% endif %}
   <div class="table-responsive meal-days">
     <table class="table table-sm">

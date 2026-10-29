@@ -6,6 +6,8 @@
  * Emission factors in g CO2 equivalent per passenger-kilometre. Source unless
  * noted otherwise: Umweltbundesamt, TREMOD 6.71B (10/2025), reference year
  * 2024, including upstream chain (energy carrier provision).
+ *
+ * Icons are Bootstrap Icons names (https://icons.getbootstrap.com), several separated by spaces.
  */
 
 export interface SeedMode {
@@ -17,53 +19,53 @@ export interface SeedMode {
 }
 
 export const DEFAULT_MODES: readonly SeedMode[] = [
-  { label: 'zu Fuß', icon: '🚶', factorG: 0, source: 'Keine direkten Emissionen', isBaseline: false },
+  { label: 'zu Fuß', icon: 'person-walking', factorG: 0, source: 'Keine direkten Emissionen', isBaseline: false },
   {
     label: 'Fahrrad/E-Bike',
-    icon: '🚲',
+    icon: 'bicycle',
     factorG: 0,
     source: 'Keine direkten Emissionen (E-Bike-Strom vernachlässigt)',
     isBaseline: false,
   },
-  { label: 'Bus', icon: '🚌', factorG: 90, source: 'UBA Linienbus Nahverkehr', isBaseline: false },
+  { label: 'Bus', icon: 'bus-front', factorG: 90, source: 'UBA Linienbus Nahverkehr', isBaseline: false },
   {
     label: 'Bus + Bahn',
-    icon: '🚌🚆',
+    icon: 'bus-front train-front',
     factorG: 67,
     source: 'Annahme je halbe Strecke: UBA Linienbus Nahverkehr 90 und Eisenbahn Nahverkehr 44',
     isBaseline: false,
   },
   {
     label: 'Auto (Verbrenner)',
-    icon: '🚗',
+    icon: 'car-front',
     factorG: 230,
     source: 'Alleinfahrt, abgeleitet: UBA Pkw 164 g/Pkm × 1,4 Pers./Pkw',
     isBaseline: true,
   },
   {
     label: 'E-Auto',
-    icon: '🔌',
+    icon: 'ev-front',
     factorG: 98,
     source: 'Alleinfahrt, abgeleitet: UBA Elektro-Pkw 70 g/Pkm × 1,4 Pers./Pkw',
     isBaseline: false,
   },
   {
     label: 'Fahrgemeinschaft Auto',
-    icon: '🚗👥',
+    icon: 'car-front people',
     factorG: 115,
     source: 'Abgeleitet: Alleinfahrt 230 ÷ 2 Pers.',
     isBaseline: false,
   },
   {
     label: 'Fahrgemeinschaft E-Auto',
-    icon: '🔌👥',
+    icon: 'ev-front people',
     factorG: 49,
     source: 'Abgeleitet: Alleinfahrt 98 ÷ 2 Pers.',
     isBaseline: false,
   },
   {
     label: 'Motorrad/Roller',
-    icon: '🏍️',
+    icon: 'scooter',
     factorG: 140,
     source:
       'Abgeleitet: UK DESNZ 2024 Motorrad Ø 114 g/km direkt + ca. 25 % Vorkette (Schätzung), 1 Person',

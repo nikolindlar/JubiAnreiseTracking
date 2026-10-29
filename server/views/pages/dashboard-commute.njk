@@ -1,4 +1,5 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('dashboards.commute.title') }} · {{ t('common.appName') }}{% endblock %}
 
@@ -8,19 +9,14 @@
 
 {% block body %}
 <main class="dashboard container-fluid py-3 px-3 md:px-4">
-  <header class="d-flex flex-wrap justify-content-between align-items-baseline gap-3 mb-3">
-    <h1 class="h2 mb-0">{{ t('dashboards.commute.title') }}</h1>
-    <div class="d-flex flex-wrap align-items-center gap-3">
-      <p class="mb-0 fg-2" id="dash-date"></p>
-      {% include "partials/rotation.njk" %}
-    </div>
-  </header>
+  {% set page = 'commute' %}{% set pageTitle = t('dashboards.commute.title') %}{% set pageIcon = 'signpost-split' %}
+  {% include "partials/dashboard-header.njk" %}
 
   <div class="row g-3" id="panels">
     <div class="lg:col-6">
       <div class="card h-100" id="p-today">
         <div class="card-body">
-          <h2 class="h5 fg-2">{{ t('dashboards.commute.today.heading') }}</h2>
+          <h2 class="h5 fg-2 d-flex align-items-center gap-2">{{ ui.icon('calendar-day', 'fg-1') }}<span>{{ t('dashboards.commute.today.heading') }}</span></h2>
           <p class="mb-3"><span class="hero-value fs-4xl fw-bold fg-success"></span>
             <span class="fg-2">{{ t('dashboards.commute.today.savedLabel') }}</span></p>
           <div class="bars"></div>
@@ -34,7 +30,7 @@
     <div class="lg:col-6">
       <div class="card h-100" id="p-year">
         <div class="card-body">
-          <h2 class="h5 fg-2">{{ t('dashboards.commute.year.headingPrefix') }} <span class="year"></span></h2>
+          <h2 class="h5 fg-2 d-flex align-items-center gap-2">{{ ui.icon('calendar3', 'fg-1') }}<span>{{ t('dashboards.commute.year.headingPrefix') }} <span class="year"></span></span></h2>
           <p class="mb-3"><span class="hero-value fs-4xl fw-bold fg-success"></span>
             <span class="fg-2">{{ t('dashboards.commute.today.savedLabel') }}</span></p>
           <div class="bars"></div>
@@ -56,7 +52,7 @@
     <div class="lg:col-5">
       <div class="card h-100" id="t-modes">
         <div class="card-body">
-          <h2 class="h5 fg-2">{{ t('dashboards.commute.modes.headingPrefix') }} <span class="year"></span></h2>
+          <h2 class="h5 fg-2 d-flex align-items-center gap-2">{{ ui.icon('pie-chart', 'fg-1') }}<span>{{ t('dashboards.commute.modes.headingPrefix') }} <span class="year"></span></span></h2>
           <div class="mode-list"></div>
           <p class="small fg-2 mb-0">
             <span class="legend-swatch bg-actual"></span> {{ t('dashboards.commute.modes.legendGreen') }}
@@ -70,15 +66,15 @@
         <div class="sm:col-6 d-flex flex-column gap-3">
           <div class="card" id="t-distance">
             <div class="card-body">
-              <h2 class="h6 fg-2">{{ t('dashboards.commute.distance.heading') }}</h2>
+              <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('speedometer2', 'fg-1') }}<span>{{ t('dashboards.commute.distance.heading') }}</span></h2>
               <p class="tile-value fs-2xl fw-bold mb-1"></p>
               <p class="tile-text fg-2 mb-0"></p>
             </div>
           </div>
           <div class="card" id="t-human">
             <div class="card-body">
-              <h2 class="h6 fg-2">{{ t('dashboards.commute.human.heading') }}
-                <small class="fg-2">{{ t('dashboards.commute.human.hint') }}</small></h2>
+              <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('person-arms-up', 'fg-1') }}<span>{{ t('dashboards.commute.human.heading') }}
+                <small class="fg-2">{{ t('dashboards.commute.human.hint') }}</small></span></h2>
               <p class="tile-value fs-2xl fw-bold mb-1"></p>
               <p class="tile-text fg-2 mb-0"></p>
             </div>
@@ -87,15 +83,15 @@
         <div class="sm:col-6 d-flex flex-column gap-3">
           <div class="card" id="t-flights">
             <div class="card-body">
-              <h2 class="h6 fg-2">{{ t('dashboards.commute.flights.headingPrefix') }}
-                <span class="year"></span> {{ t('dashboards.commute.flights.headingSuffix') }}</h2>
+              <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('airplane', 'fg-1') }}<span>{{ t('dashboards.commute.flights.headingPrefix') }}
+                <span class="year"></span> {{ t('dashboards.commute.flights.headingSuffix') }}</span></h2>
               <p class="tile-value fs-2xl fw-bold mb-1"></p>
               <p class="tile-text fg-2 mb-0"></p>
             </div>
           </div>
           <div class="card" id="t-records">
             <div class="card-body">
-              <h2 class="h6 fg-2">{{ t('dashboards.commute.records.headingPrefix') }} <span class="year"></span></h2>
+              <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('trophy', 'fg-1') }}<span>{{ t('dashboards.commute.records.headingPrefix') }} <span class="year"></span></span></h2>
               <div class="records"></div>
             </div>
           </div>
@@ -107,7 +103,7 @@
   <div class="card mt-3" id="t-trend">
     <div class="card-body">
       <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
-        <h2 class="h5 fg-2">{{ t('dashboards.commute.trend.headingPrefix') }} <span class="year"></span></h2>
+        <h2 class="h5 fg-2 d-flex align-items-center gap-2">{{ ui.icon('graph-down-arrow', 'fg-1') }}<span>{{ t('dashboards.commute.trend.headingPrefix') }} <span class="year"></span></span></h2>
         <p class="tile-text prev fg-2 mb-0"></p>
       </div>
       <div class="trend chart" role="img" aria-label="{{ t('dashboards.commute.trend.headingPrefix') }}"></div>

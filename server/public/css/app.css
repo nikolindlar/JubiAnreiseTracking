@@ -1,12 +1,52 @@
 /* Additions to Bootstrap. No inline styles in templates: the CSP only allows this file and Bootstrap. */
 
+body {
+  min-height: 100vh;
+  background-color: var(--bs-bg-body);
+}
+
 .chart {
   width: 100%;
   min-height: 240px;
 }
 
-.login-card {
-  max-width: 24rem;
+/* uPlot's legend sits on the dark card background */
+.chart .u-legend {
+  color: var(--bs-fg-2);
+}
+
+/* Mode icons: one or more Bootstrap Icons glyphs side by side (e.g. bus + train) */
+.mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  line-height: 1;
+}
+
+/* Top bar of the admin and meal plan pages */
+.app-navbar {
+  --bs-navbar-bg: var(--bs-bg-1);
+}
+
+.app-navbar .navbar-brand {
+  font-weight: 600;
+}
+
+/* Small centered pages (login, signup, error) */
+.narrow-page {
+  max-width: 26rem;
+}
+
+.page-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  font-size: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--bs-bg-2);
 }
 
 /* Admin forms (notice, settings, PV): readable line length instead of the full page width. */
@@ -18,9 +58,75 @@
   max-width: 40rem;
 }
 
+/* Admin: the in-page section links stay visible while scrolling */
+.section-nav {
+  top: 0;
+  z-index: 10;
+  background-color: var(--bs-bg-body);
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+.input-narrow {
+  width: 7rem;
+}
+
+.input-icon {
+  width: 11rem;
+}
+
+/* Kiosk (tablet at the entrance): large touch targets, readable from arm's length. */
+.kiosk-header {
+  background-color: var(--bs-bg-1);
+}
+
+.kiosk-tile {
+  min-height: 5.5rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.kiosk-mode {
+  min-height: 8rem;
+}
+
+.kiosk-mode .mode-icon {
+  font-size: 2.5rem;
+}
+
+.kiosk-confirm {
+  max-width: 36rem;
+}
+
+.kiosk-confirm .confirm-icon {
+  font-size: 4rem;
+}
+
+.undo-track {
+  height: 6px;
+}
+
+.undo-bar {
+  transition: width 1s linear;
+}
+
 /* Dashboards (reception screen): comparison bars, mode shares, trend chart, rotation timer. */
 main.dashboard {
   max-width: 1800px;
+}
+
+.tile-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--bs-radius-5, 0.5rem);
+  background-color: var(--bs-bg-2);
+  font-size: 1.1rem;
+  flex-shrink: 0;
 }
 
 .bar-row {
@@ -43,10 +149,15 @@ main.dashboard {
 
 .mode-row {
   display: grid;
-  grid-template-columns: 2.2em minmax(7em, 13em) 1fr 3.5em;
+  grid-template-columns: 2.6em minmax(7em, 13em) 1fr 3.5em;
   align-items: center;
   gap: 10px;
   margin-bottom: 8px;
+}
+
+.mode-row .mode-icon {
+  font-size: 1.2rem;
+  color: var(--bs-fg-2);
 }
 
 .mode-row .progress {

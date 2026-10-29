@@ -67,6 +67,11 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
     prefix: '/static/vendor/bootstrap/',
     decorateReply: false,
   });
+  app.useStaticAssets({
+    root: VENDOR_DIRS.bootstrapIcons,
+    prefix: '/static/vendor/bootstrap-icons/',
+    decorateReply: false,
+  });
   app.useStaticAssets({ root: VENDOR_DIRS.uplot, prefix: '/static/vendor/uplot/', decorateReply: false });
 
   app.setViewEngine({

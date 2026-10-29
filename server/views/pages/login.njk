@@ -1,25 +1,35 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('auth.login.title') }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container login-card py-5">
-  <h1 class="h3 mb-3">{{ t('auth.login.title') }}</h1>
-  {% if invalidCredentials %}
-    <div class="alert theme-danger" role="alert">{{ t('auth.login.invalidCredentials') }}</div>
-  {% endif %}
-  <form method="post" action="/login">
-    <input type="hidden" name="_csrf" value="{{ csrf }}">
-    <input type="hidden" name="next" value="{{ next }}">
-    <div class="mb-3">
-      <label class="form-label" for="username">{{ t('auth.login.username') }}</label>
-      <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+<main class="container narrow-page py-5">
+  <div class="text-center mb-4">
+    <span class="page-icon fg-success mb-3">{{ ui.icon('leaf') }}</span>
+    <p class="fg-2 mb-1">{{ t('common.appName') }}</p>
+    <h1 class="h3 mb-0">{{ t('auth.login.title') }}</h1>
+  </div>
+  <div class="card">
+    <div class="card-body p-4">
+      {% if invalidCredentials %}
+        <div class="alert theme-danger d-flex align-items-center gap-2" role="alert">{{ ui.icon('exclamation-triangle') }}{{ t('auth.login.invalidCredentials') }}</div>
+      {% endif %}
+      <form method="post" action="/login" class="d-flex flex-column gap-3">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>
+          <label class="form-label" for="username">{{ t('auth.login.username') }}</label>
+          <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
+        </div>
+        <div>
+          <label class="form-label" for="password">{{ t('auth.login.password') }}</label>
+          <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn-solid theme-primary w-100 d-inline-flex align-items-center justify-content-center gap-2 mt-2" type="submit">
+          {{ ui.icon('box-arrow-in-right') }}{{ t('auth.login.submit') }}</button>
+      </form>
     </div>
-    <div class="mb-3">
-      <label class="form-label" for="password">{{ t('auth.login.password') }}</label>
-      <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
-    </div>
-    <button class="btn-solid theme-primary w-100" type="submit">{{ t('auth.login.submit') }}</button>
-  </form>
+  </div>
 </main>
 {% endblock %}

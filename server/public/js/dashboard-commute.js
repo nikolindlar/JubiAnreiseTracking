@@ -1,13 +1,10 @@
 import uPlot from '/static/vendor/uplot/uPlot.esm.js';
 
+import { themeColor, themedAxis } from './chart-theme.js';
 import { createTranslator, formatNumber, locale } from './i18n.js';
+import { modeIcon } from './mode-icon.js';
 
 const t = createTranslator();
-
-/** Resolves a Bootstrap CSS variable to its computed value, for canvas colors uPlot can't read from CSS. */
-function themeColor(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
 
 function mass(gramsValue) {
   const kg = gramsValue / 1000;
@@ -99,9 +96,7 @@ function renderModes(byMode) {
     row.className = 'mode-row';
     row.title = `${mode.label}: ${mode.trips}, ${km(mode.km)}`;
 
-    const icon = document.createElement('span');
-    icon.className = 'mode-icon';
-    icon.textContent = mode.icon;
+    const icon = modeIcon(mode.icon);
 
     const label = document.createElement('span');
     label.className = 'mode-label';
@@ -207,12 +202,12 @@ function renderTrend(monthly, prevYearAvg) {
       scales: { x: { time: false, range: [0.5, 12.5] } },
       legend: { show: false },
       axes: [
-        {
+        themedAxis({
           label: t('dashboards.commute.trend.xAxis'),
           splits: () => xs,
           values: (_, ticks) => ticks.map((v) => monthLabel(v, true)),
-        },
-        { label: t('dashboards.commute.trend.yAxis'), values: (_, ticks) => ticks.map((v) => formatNumber(v)) },
+        }),
+        themedAxis({ label: t('dashboards.commute.trend.yAxis'), values: (_, ticks) => ticks.map((v) => formatNumber(v)) }),
       ],
       series,
     },

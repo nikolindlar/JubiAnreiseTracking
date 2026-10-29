@@ -1,3 +1,6 @@
 *.sqlite3
 secret_key
 .env
+.pytest_cache/
+server/anreise.sqlite3-shm
+server/anreise.sqlite3-wal

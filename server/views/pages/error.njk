@@ -1,19 +1,25 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ error.title }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container py-5">
-  <p class="fg-2 mb-1">{{ t('errors.statusLabel', { status: error.statusCode }) }}</p>
-  <h1 class="h3">{{ error.title }}</h1>
-  <p>{{ error.message }}</p>
-  {% if error.issues %}
-    <ul>
-      {% for issue in error.issues %}
-        <li>{% if issue.path %}<code>{{ issue.path }}</code>: {% endif %}{{ issue.message }}</li>
-      {% endfor %}
-    </ul>
-  {% endif %}
-  <a class="btn-solid theme-primary" href="/">{{ t('errors.backHome') }}</a>
+<main class="container narrow-page py-5">
+  <div class="card">
+    <div class="card-body p-4">
+      <span class="page-icon fg-danger">{{ ui.icon('exclamation-octagon') }}</span>
+      <p class="fg-2 mb-0">{{ t('errors.statusLabel', { status: error.statusCode }) }}</p>
+      <h1 class="h3 mb-0">{{ error.title }}</h1>
+      <p class="mb-0">{{ error.message }}</p>
+      {% if error.issues %}
+        <ul class="mb-0">
+          {% for issue in error.issues %}
+            <li>{% if issue.path %}<code>{{ issue.path }}</code>: {% endif %}{{ issue.message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <div><a class="btn-solid theme-primary d-inline-flex align-items-center gap-2" href="/">{{ ui.icon('house') }}{{ t('errors.backHome') }}</a></div>
+    </div>
+  </div>
 </main>
 {% endblock %}

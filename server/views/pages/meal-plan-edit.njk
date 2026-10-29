@@ -1,29 +1,31 @@
 {% extends "layouts/base.njk" %}
+{% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('mealPlan.edit.title', { month: label }) }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container-fluid py-3 px-3 md:px-4">
-  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <h1 class="h2 mb-0">{{ t('mealPlan.edit.title', { month: label }) }}</h1>
-    <nav><a href="/admin#essensplan">{{ t('mealPlan.backToAdmin') }}</a></nav>
-  </header>
+{% call ui.navbar(t('admin.title')) %}
+  {{ ui.navLink('/admin#essensplan', 'arrow-left', t('mealPlan.backToAdmin')) }}
+{% endcall %}
+
+<main class="container-fluid pb-5 px-3 md:px-4">
+  <h1 class="h3 mb-3 d-flex align-items-center gap-2">{{ ui.icon('pencil-square', 'fg-primary') }}{{ t('mealPlan.edit.title', { month: label }) }}</h1>
 
   <p class="fg-2">{{ t('mealPlan.edit.importedFrom', { filename: filename }) }}
     {% if correctedInfo %}{{ correctedInfo }}{% endif %}
     {{ t('mealPlan.edit.hint') }}</p>
-  {% if error %}<div class="alert theme-danger">{{ error }}</div>{% endif %}
-  {% if message %}<div class="alert theme-success">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert theme-danger d-flex gap-2">{{ ui.icon('exclamation-octagon') }}<div>{{ error }}</div></div>{% endif %}
+  {% if message %}<div class="alert theme-success d-flex gap-2">{{ ui.icon('check-circle') }}<div>{{ message }}</div></div>{% endif %}
   {% if warnings.length %}
-  <div class="alert theme-warning">
+  <div class="alert theme-warning d-flex gap-2">{{ ui.icon('exclamation-triangle') }}<div>
     <p class="mb-1">{{ t('mealPlan.edit.warningsIntro') }}</p>
     <ul class="mb-0">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
-  </div>
+  </div></div>
   {% endif %}
 
   <form method="post" action="/admin/meal-plans/{{ month }}">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
-    <p><button class="btn-solid theme-primary" type="submit">{{ t('mealPlan.edit.save') }}</button></p>
+    <p><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ ui.icon('floppy') }}{{ t('mealPlan.edit.save') }}</button></p>
     <div class="table-responsive meal-days">
       <table class="table table-sm align-middle">
         <thead class="sticky-top"><tr>
@@ -46,7 +48,7 @@
         </tr></tfoot>
       </table>
     </div>
-    <p><button class="btn-solid theme-primary" type="submit">{{ t('mealPlan.edit.save') }}</button></p>
+    <p><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ ui.icon('floppy') }}{{ t('mealPlan.edit.save') }}</button></p>
   </form>
 </main>
 {% endblock %}

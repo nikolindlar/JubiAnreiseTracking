@@ -38,13 +38,53 @@ const stepEmployee = document.getElementById('step-employee');
 const stepMode = document.getElementById('step-mode');
 const stepConfirm = document.getElementById('step-confirm');
 const modeEmployeeName = document.getElementById('mode-employee-name');
+const confirmIcon = document.getElementById('confirm-icon');
+const confirmName = document.getElementById('confirm-name');
 const confirmText = document.getElementById('confirm-text');
 const undoButton = document.getElementById('undo-button');
+const undoLabel = document.getElementById('undo-label');
+const undoProgress = document.getElementById('undo-progress');
+const undoBar = document.getElementById('undo-bar');
+const closeButton = document.getElementById('close-button');
 const outboxBadge = document.getElementById('outbox-badge');
 const backButton = document.getElementById('back-button');
 
 let selectedEmployee;
 let undoTimer;
+let returnTimer;
+/** The booking the confirmation card shows; a late response for an earlier one must not overwrite it. */
+let shownBookingId;
+
+const CONFIRM_ICONS = {
+  pending: 'bi-cloud-upload fg-2',
+  saved: 'bi-check-circle-fill fg-success',
+  offline: 'bi-wifi-off fg-warning',
+  undone: 'bi-arrow-counterclockwise fg-2',
+};
+
+function showConfirmState(state, text) {
+  confirmIcon.className = `bi confirm-icon ${CONFIRM_ICONS[state]}`;
+  confirmText.textContent = text;
+}
+
+function hideUndo() {
+  undoButton.classList.add('d-none');
+  undoProgress.classList.add('d-none');
+}
+
+/** Back to the name list, cancelling the undo countdown (the booking itself stays). */
+function backToStart() {
+  clearInterval(undoTimer);
+  clearTimeout(returnTimer);
+  shownBookingId = undefined;
+  showStep(stepEmployee);
+}
+
+function showUndone() {
+  showConfirmState('undone', t('kiosk.undone'));
+  hideUndo();
+  returnTimer = setTimeout(backToStart, 1500);
+}
 
 function showStep(step) {
   for (const el of [stepEmployee, stepMode, stepConfirm]) {
@@ -94,6 +134,7 @@ function startUndoCountdown(bookingId, undoToken, undoSeconds) {
   clearInterval(undoTimer);
   let remaining = undoSeconds;
   undoButton.classList.remove('d-none');
+  undoProgress.classList.remove('d-none');
   undoButton.onclick = async () => {
     clearInterval(undoTimer);
     try {
@@ -101,17 +142,15 @@ function startUndoCountdown(bookingId, undoToken, undoSeconds) {
     } catch {
       // Already gone (expired, or the server restarted): nothing more to do, the booking stays booked
     }
-    confirmText.textContent = t('kiosk.undone');
-    undoButton.classList.add('d-none');
-    setTimeout(() => showStep(stepEmployee), 1500);
+    showUndone();
   };
   const tick = () => {
     if (remaining <= 0) {
-      clearInterval(undoTimer);
-      showStep(stepEmployee);
+      backToStart();
       return;
     }
-    undoButton.textContent = t('kiosk.undoIn', { seconds: remaining });
+    undoLabel.textContent = t('kiosk.undoIn', { seconds: remaining });
+    undoBar.style.width = `${(remaining / undoSeconds) * 100}%`;
     remaining -= 1;
   };
   tick();
@@ -121,30 +160,39 @@ function startUndoCountdown(bookingId, undoToken, undoSeconds) {
 /** A booking still sitting in the outbox was never confirmed, so undoing it is purely local. */
 function undoOutboxEntry(bookingId) {
   removeFromOutbox(bookingId);
-  confirmText.textContent = t('kiosk.undone');
-  undoButton.classList.add('d-none');
-  setTimeout(() => showStep(stepEmployee), 1500);
+  showUndone();
 }
 
 async function bookAndConfirm(entry) {
+  clearInterval(undoTimer);
+  clearTimeout(returnTimer);
+  shownBookingId = entry.bookingId;
   showStep(stepConfirm);
-  confirmText.textContent = `${entry.employeeName} · ${t('kiosk.pending')}`;
-  undoButton.classList.add('d-none');
+  confirmName.textContent = entry.employeeName;
+  showConfirmState('pending', t('kiosk.pending'));
+  hideUndo();
+  undoLabel.textContent = t('kiosk.undo');
   undoButton.onclick = () => undoOutboxEntry(entry.bookingId);
   try {
     const result = await send(entry);
     removeFromOutbox(entry.bookingId);
-    confirmText.textContent = `${entry.employeeName} · ${t('kiosk.saved')}`;
+    if (shownBookingId !== entry.bookingId) {
+      return; // closed (or the next person booked) meanwhile: the booking is saved, nothing left to show
+    }
+    showConfirmState('saved', t('kiosk.saved'));
     if (result.undoToken) {
       startUndoCountdown(entry.bookingId, result.undoToken, result.undoSeconds ?? DEFAULT_UNDO_SECONDS);
     }
   } catch {
-    // Stays in the outbox; flushOutbox() keeps retrying. The undo button above already removes it locally.
-    confirmText.textContent = `${entry.employeeName} · ${t('kiosk.offline')}`;
+    // Stays in the outbox; flushOutbox() keeps retrying
+    if (shownBookingId === entry.bookingId) {
+      showConfirmState('offline', t('kiosk.offline'));
+    }
   }
 }
 
 backButton.addEventListener('click', () => showStep(stepEmployee));
+closeButton.addEventListener('click', backToStart);
 
 for (const button of document.querySelectorAll('[data-employee-id]')) {
   button.addEventListener('click', () => {

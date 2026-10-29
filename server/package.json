@@ -36,6 +36,7 @@
     "@standard-schema/spec": "^1.1.0",
     "better-sqlite3": "^13.0.3",
     "bootstrap": "6.0.0-alpha.1",
+    "bootstrap-icons": "1.13.1",
     "drizzle-orm": "^0.45.4",
     "exceljs": "4.4.0",
     "fastify": "^5.12.5",

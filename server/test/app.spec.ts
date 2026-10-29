@@ -31,6 +31,8 @@ describe('app', () => {
       ['/static/js/dashboard-commute.js', 'javascript'],
       ['/static/vendor/bootstrap/css/bootstrap.min.css', 'text/css'],
       ['/static/vendor/bootstrap/js/bootstrap.bundle.min.js', 'javascript'],
+      ['/static/vendor/bootstrap-icons/bootstrap-icons.min.css', 'text/css'],
+      ['/static/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2', 'font/woff2'],
       ['/static/vendor/uplot/uPlot.esm.js', 'javascript'],
       ['/static/vendor/uplot/uPlot.min.css', 'text/css'],
     ] as const) {

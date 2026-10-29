@@ -14,6 +14,8 @@ export const VENDOR_DIRS = {
   // bootstrap/dist/css/bootstrap.min.css → bootstrap/dist (an explicitly exported subpath, unlike the
   // package's main entry, whose own directory depth changed between bootstrap 5 and 6)
   bootstrap: dirname(dirname(require.resolve('bootstrap/dist/css/bootstrap.min.css'))),
+  // bootstrap-icons/font/bootstrap-icons.min.css → bootstrap-icons/font (CSS plus its fonts/ directory)
+  bootstrapIcons: dirname(require.resolve('bootstrap-icons/font/bootstrap-icons.min.css')),
   // uplot/dist/uPlot.cjs.js → uplot/dist
   uplot: dirname(require.resolve('uplot')),
 } as const;

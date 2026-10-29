@@ -1,0 +1,43 @@
+{#- Shared UI macros. Import with {% import "partials/ui.njk" as ui %}. -#}
+
+{#- A Bootstrap Icons glyph (https://icons.getbootstrap.com), decorative only. -#}
+{% macro icon(name, class='') -%}
+  <i class="bi bi-{{ name }}{{ ' ' ~ class if class }}" aria-hidden="true"></i>
+{%- endmacro %}
+
+{#- A mode's icon field: space-separated Bootstrap Icons names ("bus-front train-front"), or, for values entered
+    before icons were names (e.g. an emoji), the text itself. Keep in sync with public/js/mode-icon.js. -#}
+{% macro modeIcon(value, class='') -%}
+  {%- if r/^[a-z0-9-]+( [a-z0-9-]+)*$/.test(value) -%}
+    <span class="mode-icon{{ ' ' ~ class if class }}" aria-hidden="true">{% for name in value.split(' ') %}<i class="bi bi-{{ name }}"></i>{% endfor %}</span>
+  {%- else -%}
+    <span class="mode-icon{{ ' ' ~ class if class }}" aria-hidden="true">{{ value }}</span>
+  {%- endif -%}
+{%- endmacro %}
+
+{#- Top bar of the admin and meal plan pages; the caller fills the links. -#}
+{% macro navbar(title) -%}
+  <nav class="navbar app-navbar border-bottom mb-4">
+    <div class="container-fluid px-3 md:px-4 flex-wrap gap-2">
+      <a class="navbar-brand d-flex align-items-center gap-2 me-auto" href="/admin">
+        {{ icon('leaf', 'fg-success') }}<span>{{ title }}</span>
+      </a>
+      <ul class="navbar-nav flex-row flex-wrap align-items-center gap-1">
+        {{ caller() }}
+      </ul>
+    </div>
+  </nav>
+{%- endmacro %}
+
+{#- One navbar link: the label is hidden on narrow screens, where the icon (with a tooltip) stands alone. -#}
+{% macro navLink(href, iconName, label) -%}
+  <li class="nav-item"><a class="nav-link d-flex align-items-center gap-2" href="{{ href }}" title="{{ label }}">
+    {{ icon(iconName) }}<span class="d-none lg:d-inline">{{ label }}</span></a></li>
+{%- endmacro %}
+
+{#- Card header with an icon, for the admin sections. -#}
+{% macro sectionHeader(iconName, heading) -%}
+  <div class="card-header flex-row align-items-center gap-2">
+    {{ icon(iconName, 'fg-primary') }}<h2 class="h5 mb-0">{{ heading }}</h2>
+  </div>
+{%- endmacro %}
