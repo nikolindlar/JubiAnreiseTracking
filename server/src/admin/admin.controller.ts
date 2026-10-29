@@ -199,7 +199,8 @@ export class AdminController {
       monthLabels,
       noticeActive: kioskNotice(settings, this.clock.today()) !== undefined,
       noticeMax: NOTICE_MAX_CHARS,
-      signupUrl: permissions.employees ? `http://${request.headers.host}/signup/${signupToken}` : '',
+      // request.protocol is "https" behind a trusted proxy (ANREISE_TRUST_PROXY), "http" on the LAN
+      signupUrl: permissions.employees ? `${request.protocol}://${request.host}/signup/${signupToken}` : '',
       users: permissions.users
         ? this.users.list().map((user) => ({
             id: user.id,

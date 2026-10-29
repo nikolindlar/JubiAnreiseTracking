@@ -305,7 +305,7 @@ Meal plan fixtures are generated with `exceljs` and mirror the openpyxl fixtures
 | 5 | **Admin:** employees, modes, settings, notice, PV settings, CSV export, users, plus the self-signup link (`/signup/:token`, `anreise/app.py`'s `/eintragen/<token>`, not in this plan's original scope - added on request) | Ported admin tests are green |
 | 6 | **Meal plan:** parser port, preview/confirm/correct/delete, NutritionService, housekeeping access | Ported `test_essensplan.py` and nutrition tests are green |
 | 7 | **PV:** sources, recorder, collector, dashboard API, admin status | Ported `test_pv.py` is green. Demo runs 24 h on the target server |
-| 8 | **Deploy:** build, systemd unit (`node dist/main.js`, `TZ=Europe/Berlin`), `install.sh` for any systemd-based Linux server with Node 26 and build tools (a Raspberry Pi is optional), README + CLAUDE.md | Fresh install and update from Flask both work |
+| 8 | **Deploy:** build, systemd unit (`node dist/main.js`, `TZ=Europe/Berlin`), `install.sh` for any systemd-based Linux server with Node 26 and build tools (a Raspberry Pi is optional), README + CLAUDE.md. *Changed on request: deployed as app `co2tracking` through the Rennfrastructure Ansible repo and GitLab CI (`.gitlab-ci.yml`), instead of an own `install.sh`.* | Fresh install and update from Flask both work |
 | 9 | **Cutover:** stop Flask → back up DB → start Nest on the same DB and port → log in each tablet once with its device account → remove Python code after one release | Tablets book, dashboards show unchanged values |
 
 Phases 3–7 depend on 0–2 but can otherwise run in parallel.

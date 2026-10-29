@@ -1,0 +1,85 @@
+stages:
+  - test
+  - deploy
+
+# Deploys run for release tags (v1.2.3), like RentGear's production deploys.
+.release-tag:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/
+
+test:
+  stage: test
+  image: node:26
+  variables:
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+  cache:
+    key:
+      files:
+        - server/pnpm-lock.yaml
+    paths:
+      - .pnpm-store/
+  before_script:
+    - npm install --global corepack@latest
+    - corepack enable
+    - pnpm config set store-dir "$CI_PROJECT_DIR/.pnpm-store"
+  script:
+    - cd server
+    - pnpm install --frozen-lockfile
+    - pnpm lint
+    - pnpm typecheck
+    - pnpm test
+    - pnpm build
+
+# Builds the tagged commit into /opt/apps/co2tracking/releases/<tag> on the server, as the deploy
+# user, next to the live release (nothing live changes), then lets app-deploy switch to it: stop,
+# back up the SQLite database, switch, start, health check, roll back if unhealthy. See
+# Rennfrastructure (roles/apps) for the server side.
+#
+# CI/CD variables of the "production" environment:
+#   SSH_HOST, SSH_PORT      the server
+#   SSH_KNOWN_HOSTS (file)  ssh-keyscan -p <port> <host>
+#   SSH_PRIVATE_KEY (file)  its public key goes into ci_ssh_keys in Rennfrastructure's apps.yml
+deploy:
+  stage: deploy
+  extends: .release-tag
+  image: node:26
+  needs:
+    - test
+  resource_group: production
+  environment:
+    name: production
+  variables:
+    APP: co2tracking
+    TARGET_DIR: /opt/apps/co2tracking
+    SSH_USER: co2tracking-deploy
+    RELEASE: ${CI_COMMIT_TAG}
+    # Cloned by the deploy user with its read-only deploy key (printed by the Rennfrastructure playbook)
+    REPO_SSH: git@gitlab.com:${CI_PROJECT_PATH}.git
+  before_script:
+    - apt-get update -y && apt-get install -y openssh-client
+    - eval $(ssh-agent -s)
+    - cat "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts
+    - REMOTE="ssh -p $SSH_PORT $SSH_USER@$SSH_HOST"
+  script:
+    # The deploy user's ~/.bashrc puts the app's Node (and pnpm via corepack) on the PATH.
+    - |
+      $REMOTE bash -s <<EOF
+      set -euo pipefail
+      cd "$TARGET_DIR"
+      [ -d repo.git ] || git clone --mirror "$REPO_SSH" repo.git
+      git -C repo.git remote update --prune
+      if [ "\$(readlink current || true)" = "releases/$RELEASE" ]; then
+        echo "$RELEASE is the live release, reusing its build"
+        exit 0
+      fi
+      rm -rf "releases/$RELEASE"
+      mkdir -p "releases/$RELEASE"
+      git -C repo.git archive "$CI_COMMIT_SHA" | tar -x -C "releases/$RELEASE"
+      cd "releases/$RELEASE/server"
+      pnpm install --frozen-lockfile
+      pnpm build
+      EOF
+    - $REMOTE "sudo /usr/local/sbin/app-deploy $APP $RELEASE"

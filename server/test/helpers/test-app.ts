@@ -25,7 +25,7 @@ export interface TestApp {
  * seeded database, isolated per test.
  */
 export async function createTestApp(
-  options: { controllers?: Type[]; clock?: FixedClock; database?: DatabaseService } = {},
+  options: { controllers?: Type[]; clock?: FixedClock; database?: DatabaseService; trustProxy?: string } = {},
 ): Promise<TestApp> {
   const clock = options.clock ?? FixedClock.at('2026-10-01T10:00');
   const database = options.database ?? new DatabaseService(':memory:');
@@ -39,7 +39,9 @@ export async function createTestApp(
     .useValue(database)
     .compile();
   // No Nest logs in tests: expected errors (e.g. a rejected response) would only add noise
-  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(), { logger: false });
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(createAdapter(options.trustProxy), {
+    logger: false,
+  });
   await configureApp(app);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

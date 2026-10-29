@@ -7,7 +7,7 @@ import nunjucks from 'nunjucks';
 import { AppModule } from './app.module.js';
 import { registerAuthPlugins } from './auth/auth.fastify.js';
 import { SqliteSessionStore } from './auth/session-store.js';
-import { APP_CONFIG, type AppConfig } from './config/app-config.js';
+import { APP_CONFIG, type AppConfig, trustProxyFromEnv } from './config/app-config.js';
 import { registerI18nHooks } from './i18n/i18n.fastify.js';
 import { I18nService } from './i18n/i18n.service.js';
 import { PUBLIC_DIR, VENDOR_DIRS, VIEWS_DIR } from './paths.js';
@@ -16,8 +16,8 @@ import { PUBLIC_DIR, VENDOR_DIRS, VIEWS_DIR } from './paths.js';
  * Fastify without request logging: the server must not write access logs
  * (privacy, see README). Errors are still logged by the exception filter.
  */
-export function createAdapter(): FastifyAdapter {
-  return new FastifyAdapter({ logger: false, bodyLimit: MAX_UPLOAD_BYTES });
+export function createAdapter(trustProxy: string | false = false): FastifyAdapter {
+  return new FastifyAdapter({ logger: false, bodyLimit: MAX_UPLOAD_BYTES, trustProxy });
 }
 
 /** Request bodies and the meal plan upload (the only file upload). */
@@ -81,7 +81,7 @@ export async function configureApp(app: NestFastifyApplication): Promise<void> {
 }
 
 export async function createApp(): Promise<NestFastifyApplication> {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, createAdapter());
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, createAdapter(trustProxyFromEnv(process.env)));
   await configureApp(app);
   return app;
 }

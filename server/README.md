@@ -25,10 +25,18 @@ In `pnpm dev`, changes in `src/` recompile and restart, and templates in `views/
 
 Configuration via environment or a local `.env` (see `.env.example`): `ANREISE_HOST`, `ANREISE_PORT`,
 `ANREISE_TIMEZONE`, `ANREISE_DB`, `NODE_ENV`, `ANREISE_SESSION_SECRET` (otherwise a `secret_key` file is
-created next to the database, same as the Flask app), `ANREISE_PV_COLLECTOR` (default on), `ANREISE_PV_INTERVAL_SECONDS`, `ANREISE_ADMIN_USERNAME` (default `admin`) and
+created next to the database, same as the Flask app), `ANREISE_PV_COLLECTOR` (default on), `ANREISE_PV_INTERVAL_SECONDS`, `ANREISE_TRUST_PROXY` (proxy IPs whose `X-Forwarded-*` headers count, e.g. `127.0.0.1,::1` behind Caddy; empty = none), `ANREISE_ADMIN_USERNAME` (default `admin`) and
 `ANREISE_ADMIN_PASSWORD`, which together create the first admin user on an empty database. Once at least
 one user exists, further accounts (including one per tablet, role `kiosk`) are created with
 `pnpm user:create` or the admin Users page (`/admin`, `users:manage`).
+
+## Deployment
+
+Production runs as the systemd service `co2tracking` on the shared app server, configured in the
+Rennfrastructure repo (Ansible, `inventory/host_vars/newserver/apps.yml` and its README). `.gitlab-ci.yml`
+in the repository root tests every push. For each tag `vX.Y.Z` it builds the release on the server and runs
+`app-deploy`, which backs up the SQLite file, switches, health-checks `GET /api/health` and rolls back
+(code and database) if the new release is unhealthy.
 
 ## Conventions
 

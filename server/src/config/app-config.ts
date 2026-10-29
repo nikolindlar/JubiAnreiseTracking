@@ -24,6 +24,7 @@ const envSchema = z.object({
   ANREISE_ADMIN_PASSWORD: z.string().default(''),
   ANREISE_PV_COLLECTOR: z.enum(['0', '1', 'false', 'true']).default('1'),
   ANREISE_PV_INTERVAL_SECONDS: z.coerce.number().int().min(10).max(3600).default(60),
+  ANREISE_TRUST_PROXY: z.string().trim().default(''),
 });
 
 export interface AppConfig {
@@ -42,6 +43,12 @@ export interface AppConfig {
   /** Poll the PV source in the background (never under NODE_ENV=test, like Flask's TESTING). */
   readonly pvCollector: boolean;
   readonly pvIntervalSeconds: number;
+  /**
+   * Reverse proxies whose X-Forwarded-For/-Proto are believed (Fastify's trustProxy: IPs or CIDRs,
+   * comma-separated), false when the app is reached directly. Behind Caddy this decides the client IP
+   * (login rate limit) and https (secure session cookie, links).
+   */
+  readonly trustProxy: string | false;
 }
 
 export const APP_CONFIG = Symbol('APP_CONFIG');
@@ -93,5 +100,14 @@ export function loadConfig(env: Record<string, string | undefined>): AppConfig {
     adminPassword: values.ANREISE_ADMIN_PASSWORD,
     pvCollector: values.NODE_ENV !== 'test' && ['1', 'true'].includes(values.ANREISE_PV_COLLECTOR),
     pvIntervalSeconds: values.ANREISE_PV_INTERVAL_SECONDS,
+    trustProxy: values.ANREISE_TRUST_PROXY || false,
   };
+}
+
+/**
+ * Only ANREISE_TRUST_PROXY, for the Fastify adapter, which is created before the Nest container
+ * (and so before ConfigModule's loadConfig) exists.
+ */
+export function trustProxyFromEnv(env: Record<string, string | undefined>): string | false {
+  return env.ANREISE_TRUST_PROXY?.trim() || false;
 }
