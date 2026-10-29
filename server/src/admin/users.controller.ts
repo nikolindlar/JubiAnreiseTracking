@@ -1,4 +1,5 @@
-import { Body, Controller, HttpStatus, Param, Post, Redirect, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Param, Post, Redirect, Req, UseGuards } from '@nestjs/common';
+import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
 import { CsrfGuard } from '../auth/csrf.guard.js';
@@ -86,8 +87,11 @@ export class UsersController {
   async resetPassword(
     @Param('id', { schema: idParam }) id: number,
     @Body({ schema: resetPasswordBody }) body: z.output<typeof resetPasswordBody>,
+    @Req() request: FastifyRequest,
   ): Promise<void> {
     await this.users.resetPassword(id, body.password);
+    // Whoever knew the old password is logged out everywhere; an admin resetting their own keeps this session
+    this.sessions.revokeAllForUser(id, request.session.sessionStoreId);
   }
 
   @Post(':id/sessions/:idHash/revoke')
