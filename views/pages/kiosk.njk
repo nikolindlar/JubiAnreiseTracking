@@ -3,30 +3,27 @@
 
 {% block title %}{{ t('kiosk.title') }} · {{ t('common.appName') }}{% endblock %}
 
-{% block head %}
-  <meta http-equiv="refresh" content="900">
-{% endblock %}
-
+{#- The page reloads itself every 15 minutes (public/js/kiosk.js), but only while nobody is using it. -#}
 {% block body %}
 <header class="kiosk-header border-bottom">
-  <div class="container py-3 d-flex align-items-center gap-2 fs-lg fw-semibold">
+  <div class="container py-4 d-flex align-items-center gap-3 fs-lg fw-semibold">
     {{ ui.icon('leaf', 'fg-success') }}<span>{{ t('common.appName') }}</span>
   </div>
 </header>
 
-<main class="container py-4">
+<main class="container py-7">
   {% if notice %}
-    <div class="alert theme-info d-flex align-items-start gap-3 fs-lg" role="alert" id="kiosk-notice">
+    <div class="alert theme-info d-flex align-items-start gap-4 fs-lg mb-7" role="alert" id="kiosk-notice">
       {{ ui.icon('megaphone') }}<div>{{ notice }}</div>
     </div>
   {% endif %}
 
   <section id="step-employee">
-    <h1 class="h3 mb-4 d-flex align-items-center gap-2">{{ ui.icon('person-raised-hand', 'fg-primary') }}{{ t('kiosk.pickName') }}</h1>
-    <div class="row row-cols-2 md:row-cols-3 lg:row-cols-4 xl:row-cols-5 g-3">
+    <h1 class="h3 mb-6">{{ t('kiosk.pickName') }}</h1>
+    <div class="row row-cols-2 md:row-cols-3 lg:row-cols-4 xl:row-cols-5 g-4">
       {% for employee in employees %}
         <div class="col">
-          <button type="button" class="btn-subtle theme-secondary kiosk-tile w-100 h-100"
+          <button type="button" class="btn-subtle theme-primary kiosk-tile w-100 h-100"
                   data-employee-id="{{ employee.id }}" data-employee-name="{{ employee.name }}">
             {{ employee.name }}
           </button>
@@ -36,13 +33,13 @@
   </section>
 
   <section id="step-mode" class="d-none">
-    <button type="button" class="btn-text theme-secondary btn-lg mb-3 ps-0 d-inline-flex align-items-center gap-2" id="back-button">
+    <button type="button" class="btn-text theme-secondary btn-lg mb-5 ps-0 d-inline-flex align-items-center gap-3" id="back-button">
       {{ ui.icon('arrow-left') }}{{ t('kiosk.back') }}</button>
-    <h1 class="h3 mb-4"><span id="mode-employee-name" class="fg-primary"></span> · {{ t('kiosk.pickMode') }}</h1>
-    <div class="row row-cols-2 md:row-cols-3 lg:row-cols-4 g-3">
+    <h1 class="h3 mb-6"><span id="mode-employee-name"></span> · {{ t('kiosk.pickMode') }}</h1>
+    <div class="row row-cols-2 md:row-cols-3 lg:row-cols-4 g-4">
       {% for mode in modes %}
         <div class="col">
-          <button type="button" class="btn-subtle theme-primary kiosk-tile kiosk-mode w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-2"
+          <button type="button" class="btn-subtle theme-primary kiosk-tile kiosk-mode w-100 h-100 d-flex flex-column align-items-center justify-content-center gap-3"
                   data-mode-id="{{ mode.id }}">
             {{ ui.modeIcon(mode.icon) }}
             <span>{{ mode.label }}</span>
@@ -53,16 +50,15 @@
   </section>
 
   <section id="step-confirm" class="d-none">
-    <div class="card kiosk-confirm mx-auto mt-4 text-center position-relative">
-      
-      <div class="card-body py-5 px-4 align-items-center gap-3">
+    <div class="card kiosk-confirm mx-auto mt-7 text-center">
+      <div class="card-body py-11 px-7 align-items-center gap-5">
         <i class="bi confirm-icon" id="confirm-icon" aria-hidden="true"></i>
-        <p class="fs-2xl fw-bold mb-0" id="confirm-name"></p>
-        <p class="fs-lg fg-2 mb-0" id="confirm-text" role="status"></p>
-        <div class="d-flex flex-row align-items-center gap-3">
+        <p class="fs-2xl fw-semibold" id="confirm-name"></p>
+        <p class="fs-lg fg-2" id="confirm-text" role="status"></p>
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-4 mt-4">
           <button
             type="button"
-            class="btn-outline btn-lg theme-danger d-inline-flex align-items-center justify-content-center gap-2"
+            class="btn-outline btn-lg theme-danger d-inline-flex align-items-center justify-content-center gap-3"
             id="undo-button"
           >
             {{ ui.icon('arrow-counterclockwise') }}
@@ -71,10 +67,8 @@
 
           <button
             type="button"
-            class="btn-solid btn-lg theme-primary d-inline-flex align-items-center justify-content-center gap-2"
+            class="btn-solid btn-lg theme-primary d-inline-flex align-items-center justify-content-center gap-3"
             id="close-button"
-            aria-label="{{ t('kiosk.close') }}"
-            title="{{ t('kiosk.close') }}"
           >
             {{ ui.icon('x-lg') }}
             {{ t('kiosk.close') }}
@@ -87,7 +81,7 @@
     </div>
   </section>
 
-  <div id="outbox-badge" class="position-fixed bottom-0 end-0 m-3 badge theme-warning fs-md d-none" role="status"></div>
+  <div id="outbox-badge" class="position-fixed bottom-0 end-0 m-5 badge theme-warning fs-md d-none" role="status"></div>
 </main>
 {% endblock %}
 

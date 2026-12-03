@@ -2,55 +2,57 @@
 {% import "partials/ui.njk" as ui %}
 
 {% block title %}{{ t('dashboards.meals.title') }} · {{ t('common.appName') }}{% endblock %}
+{% block htmlClass %}{{ 'reception' if reception }}{% endblock %}
 
 {% block body %}
-<main class="dashboard container-fluid py-3 px-3 md:px-4">
+<main class="dashboard container-fluid">
   {% set page = 'meals' %}{% set pageTitle = t('dashboards.meals.title') %}{% set pageIcon = 'egg-fried' %}
   {% include "partials/dashboard-header.njk" %}
 
-  <div class="row g-3">
+  <div class="row g-5 fill">
     <div class="lg:col-7">
       <div class="card h-100" id="n-main">
         <div class="card-body">
-          <h2 class="h5 fg-2 d-flex align-items-center gap-2">{{ ui.icon('basket2', 'fg-1') }}<span><span class="year"></span> {{ t('dashboards.meals.main.headingSuffix') }}</span></h2>
-          <p class="mb-2"><span class="hero-value fs-4xl fw-bold fg-success" id="n-count"></span>
-            <span class="fg-2">{{ t('dashboards.meals.main.mealsLabel') }}</span></p>
-          <p class="mb-3" id="n-today"></p>
-          <div class="bars" id="n-bars"></div>
-          <p class="mt-3 mb-2" id="n-saved"></p>
-          <p class="small fg-2 mb-0">
-            <span class="legend-swatch bg-actual"></span> {{ t('dashboards.meals.legend.actual') }}
-            <span class="legend-swatch bg-baseline ms-3"></span> {{ t('dashboards.meals.legend.baseline') }}
-          </p>
+          <h2 class="h5 fg-2"><span class="year"></span> {{ t('dashboards.meals.main.headingSuffix') }}</h2>
+          <p class="hero"><span class="hero-label fg-2">{{ t('dashboards.meals.main.savedPrefix') }}</span>
+            <span class="hero-value fg-success" id="n-saved"></span>
+            <span class="hero-label fg-2">{{ t('dashboards.meals.main.savedLabel') }}</span></p>
+          <div class="saving" id="n-saving"></div>
+          <ul class="list-unstyled facts">
+            <li id="n-count"></li>
+            <li class="fg-2" id="n-today"></li>
+          </ul>
         </div>
       </div>
     </div>
-    <div class="lg:col-5 d-flex flex-column gap-3">
-      <div class="card" id="n-flights">
-        <div class="card-body">
-          <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('airplane', 'fg-1') }}<span>{{ t('dashboards.meals.flights.heading') }}</span></h2>
-          <p class="tile-value fs-2xl fw-bold mb-1"></p>
-          <p class="tile-text fg-2 mb-0"></p>
+    <div class="lg:col-5">
+      <div class="tile-stack h-100">
+        <div class="card" id="n-flights">
+          <div class="card-body">
+            <h2 class="h6 fg-2">{{ t('dashboards.meals.flights.heading') }}</h2>
+            <p class="tile-value"></p>
+            <p class="tile-text fg-2"></p>
+          </div>
         </div>
-      </div>
-      <div class="card" id="n-organic">
-        <div class="card-body">
-          <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('flower1', 'fg-1') }}<span>{{ t('dashboards.meals.organic.heading') }}</span></h2>
-          <p class="tile-value fs-2xl fw-bold mb-1"></p>
-          <p class="tile-text fg-2 mb-0">{{ t('dashboards.meals.organic.text') }}</p>
+        <div class="card" id="n-organic">
+          <div class="card-body">
+            <h2 class="h6 fg-2">{{ t('dashboards.meals.organic.heading') }}</h2>
+            <p class="tile-value"></p>
+            <p class="tile-text fg-2">{{ t('dashboards.meals.organic.text') }}</p>
+          </div>
         </div>
-      </div>
-      <div class="card" id="n-year">
-        <div class="card-body">
-          <h2 class="h6 fg-2 d-flex align-items-center gap-2">{{ ui.icon('graph-up-arrow', 'fg-1') }}<span>{{ t('dashboards.meals.projection.headingPrefix') }} <span class="year"></span></span></h2>
-          <p class="tile-value fs-2xl fw-bold mb-1"></p>
-          <p class="tile-text fg-2 mb-0"></p>
+        <div class="card" id="n-year">
+          <div class="card-body">
+            <h2 class="h6 fg-2">{{ t('dashboards.meals.projection.headingPrefix') }} <span class="year"></span></h2>
+            <p class="tile-value"></p>
+            <p class="tile-text fg-2"></p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <p class="small fg-2 mt-3"><span id="f-source"></span> <span id="f-method"></span>
+  <p class="footnote detail small fg-2 mb-0"><span id="f-source"></span> <span id="f-method"></span>
     {{ t('dashboards.meals.footnote.flights') }}</p>
 </main>
 {% endblock %}
@@ -59,9 +61,9 @@
   <script type="application/json" id="i18n">{{ clientMessages([
     'mealPlan.fields.breakfast', 'mealPlan.fields.lunch', 'mealPlan.fields.packs', 'mealPlan.fields.coffee',
     'mealPlan.fields.cake', 'mealPlan.fields.dinner', 'mealPlan.fields.snack',
-    'dashboards.meals.main.noGuestsToday', 'dashboards.meals.main.estimatedToday',
-    'dashboards.meals.main.todayPrefix', 'dashboards.meals.main.todayItem', 'dashboards.meals.main.saved',
-    'dashboards.meals.bars.veg', 'dashboards.meals.bars.mixed',
+    'dashboards.meals.main.mealCount', 'dashboards.meals.main.noGuestsToday',
+    'dashboards.meals.main.estimatedToday', 'dashboards.meals.main.todayPrefix', 'dashboards.meals.main.todayItem',
+    'dashboards.meals.saving.emitted', 'dashboards.meals.saving.baseline', 'dashboards.meals.saving.label',
     'dashboards.meals.flights.flightSingular', 'dashboards.meals.flights.flightPlural',
     'dashboards.meals.flights.ofFlight', 'dashboards.meals.flights.perPerson', 'dashboards.meals.flights.none',
     'dashboards.meals.projection.text',

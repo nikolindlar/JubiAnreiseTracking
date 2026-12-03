@@ -9,14 +9,14 @@
 {% endblock %}
 
 {% block body %}
-<main class="container narrow-page py-5">
-  <div class="text-center mb-4">
-    <span class="page-icon fg-success mb-3">{{ ui.icon('person-plus') }}</span>
+<main class="container narrow-page py-12">
+  <div class="text-center mb-7">
+    <span class="page-icon fg-success mb-5">{{ ui.icon('person-plus') }}</span>
     <p class="fg-2 mb-1">{{ t('common.appName') }}</p>
     <h1 class="h3 mb-0">{{ t('signup.title') }}</h1>
   </div>
   <div class="card">
-    <div class="card-body p-4">
+    <div class="card-body p-7 gap-5">
     {% if done %}
       <p class="fs-lg mb-0 d-flex align-items-start gap-2">{{ ui.icon('check-circle-fill', 'fg-success') }}
         <span>{{ t('signup.doneTitle') }} <strong>{{ done }}</strong> {{ t('signup.doneText') }}</span></p>
@@ -25,7 +25,7 @@
     {% else %}
       <p class="fg-2 mb-0">{{ t('signup.intro') }}</p>
       {% if error %}<div class="alert theme-danger d-flex align-items-center gap-2 mb-0" role="alert">{{ ui.icon('exclamation-triangle') }}{{ error }}</div>{% endif %}
-      <form method="post" class="d-flex flex-column gap-3">
+      <form method="post" class="d-flex flex-column gap-5">
         <div>
           <label class="form-label" for="name">{{ t('signup.nameLabel') }}</label>
           <input class="form-control" id="name" name="name" value="{{ name }}" maxlength="{{ nameMax }}" required
@@ -43,6 +43,6 @@
     {% endif %}
     </div>
   </div>
-  {% if not done %}<p class="form-text mt-3 d-flex align-items-start gap-2">{{ ui.icon('shield-lock') }}<span>{{ t('signup.privacyHint') }}</span></p>{% endif %}
+  {% if not done %}<p class="form-text mt-5 d-flex align-items-start gap-3">{{ ui.icon('shield-lock') }}<span>{{ t('signup.privacyHint') }}</span></p>{% endif %}
 </main>
 {% endblock %}

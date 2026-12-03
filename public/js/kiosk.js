@@ -12,6 +12,23 @@ const { today, csrf } = readJson("kiosk-data");
 const OUTBOX_KEY = "anreiseOutbox";
 const DEFAULT_UNDO_SECONDS = 20;
 const FLUSH_INTERVAL_MS = 5000;
+// Fresh names, modes and notice every 15 minutes (the admin page promises this to whoever edits the
+// notice), but never under someone's finger: only from the start screen, or once the tablet was left alone.
+const RELOAD_AFTER_MS = 15 * 60 * 1000;
+const ABANDONED_AFTER_MS = 60 * 1000;
+/** The server refused the booking itself (unknown person or mode, day too old): retrying cannot help. */
+const REFUSED_STATUS = new Set([400, 404, 409, 422]);
+
+class HttpError extends Error {
+  constructor(status) {
+    super(String(status));
+    this.status = status;
+  }
+}
+
+function isRefused(error) {
+  return error instanceof HttpError && REFUSED_STATUS.has(error.status);
+}
 
 function loadOutbox() {
   try {
@@ -59,6 +76,7 @@ const CONFIRM_ICONS = {
   pending: "bi-cloud-upload fg-2",
   saved: "bi-check-circle-fill fg-success",
   offline: "bi-wifi-off fg-warning",
+  failed: "bi-exclamation-triangle-fill fg-danger",
   undone: "bi-arrow-counterclockwise fg-2",
 };
 
@@ -86,11 +104,22 @@ function showUndone() {
   returnTimer = setTimeout(backToStart, 1500);
 }
 
+let reloadDue = false;
+let lastTouch = Date.now();
+
+function reloadIfIdle() {
+  const onStart = !stepEmployee.classList.contains("d-none");
+  if (reloadDue && (onStart || Date.now() - lastTouch > ABANDONED_AFTER_MS)) {
+    location.reload();
+  }
+}
+
 function showStep(step) {
   for (const el of [stepEmployee, stepMode, stepConfirm]) {
     el.classList.add("d-none");
   }
   step.classList.remove("d-none");
+  reloadIfIdle();
 }
 
 function renderOutboxBadge() {
@@ -103,7 +132,7 @@ function renderOutboxBadge() {
 
 async function checkedJson(response) {
   if (!response.ok) {
-    throw new Error(String(response.status));
+    throw new HttpError(response.status);
   }
   return response.json();
 }
@@ -150,7 +179,7 @@ function startUndoCountdown(bookingId, undoToken, undoSeconds) {
       return;
     }
     undoLabel.textContent = t("kiosk.undoIn", { seconds: remaining });
-    undoBar.style.width = `${(remaining / undoSeconds) * 100}%`;
+    undoBar.style.transform = `scaleX(${remaining / undoSeconds})`;
     remaining -= 1;
   };
   tick();
@@ -187,7 +216,15 @@ async function bookAndConfirm(entry) {
         result.undoSeconds ?? DEFAULT_UNDO_SECONDS,
       );
     }
-  } catch {
+  } catch (error) {
+    if (isRefused(error)) {
+      // Kept in the outbox it could never be sent, and would hold back every booking queued behind it
+      removeFromOutbox(entry.bookingId);
+      if (shownBookingId === entry.bookingId) {
+        showConfirmState("failed", t("kiosk.error"));
+      }
+      return;
+    }
     // Stays in the outbox; flushOutbox() keeps retrying
     if (shownBookingId === entry.bookingId) {
       showConfirmState("offline", t("kiosk.offline"));
@@ -230,13 +267,25 @@ async function flushOutbox() {
   for (const entry of loadOutbox()) {
     try {
       await send(entry);
-      removeFromOutbox(entry.bookingId);
-    } catch {
-      return; // still offline (or this entry keeps failing): try again on the next tick
+    } catch (error) {
+      if (!isRefused(error)) {
+        return; // still offline, or the server is down: try again on the next tick
+      }
+      // Refused for good (e.g. more than a day old): dropped, so it does not block the entries behind it
     }
+    removeFromOutbox(entry.bookingId);
   }
 }
 
 renderOutboxBadge();
 setInterval(flushOutbox, FLUSH_INTERVAL_MS);
 window.addEventListener("online", () => void flushOutbox());
+
+document.addEventListener("pointerdown", () => {
+  lastTouch = Date.now();
+});
+setTimeout(() => {
+  reloadDue = true;
+  reloadIfIdle();
+  setInterval(reloadIfIdle, FLUSH_INTERVAL_MS);
+}, RELOAD_AFTER_MS);

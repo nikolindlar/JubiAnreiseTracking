@@ -287,7 +287,7 @@ describe("PV: app", () => {
 
     const meals = await t.inject({ method: "GET", url: "/dashboard/meals?reception=1" });
     expect(meals.body).toContain("/dashboard/pv?reception=1");
-    expect(meals.body).toContain("PV-Dashboard");
+    expect(meals.body).toContain("Gleich: Sonnenstrom");
     expect((await t.inject({ method: "GET", url: "/dashboard/pv?reception=1" })).body).toContain(
       "/dashboard/commute?reception=1",
     );

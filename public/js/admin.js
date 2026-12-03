@@ -12,6 +12,22 @@ for (const trigger of document.querySelectorAll("[data-confirm]")) {
   });
 }
 
+// A table row is its own form with its own save button. Once a row was edited, its button turns
+// solid, so an unsaved row stands out before the next row's button is pressed by habit.
+function markEdited(event) {
+  const form = event.target.form;
+  if (!form?.id) {
+    return;
+  }
+  for (const button of document.querySelectorAll(`button[form="${CSS.escape(form.id)}"]`)) {
+    if (button.value !== "delete") {
+      button.classList.replace("btn-outline", "btn-solid");
+    }
+  }
+}
+document.addEventListener("input", markEdited);
+document.addEventListener("change", markEdited);
+
 const copyButton = document.getElementById("signup-copy");
 const signupUrl = document.getElementById("signup-url");
 if (copyButton && signupUrl) {

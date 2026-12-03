@@ -1,10 +1,12 @@
 import uPlot from "/static/vendor/uplot/uPlot.esm.js";
 
-import { themeColor, themedAxis } from "./chart-theme.js";
+import { chartSize, themeColor, themedAxis, valueLabels } from "./chart-theme.js";
 import { createTranslator, formatNumber, locale } from "./i18n.js";
 import { modeIcon } from "./mode-icon.js";
+import { renderSaving } from "./saving-bar.js";
 
 const t = createTranslator();
+const NBSP = " ";
 
 function mass(gramsValue) {
   const kg = gramsValue / 1000;
@@ -41,40 +43,21 @@ function setAll(selector, text) {
   }
 }
 
-function barRow(container, variant, label, value, max) {
-  const row = document.createElement("div");
-  row.className = "bar-row";
-
-  const labelEl = document.createElement("span");
-  labelEl.className = "bar-label fg-2";
-  labelEl.textContent = label;
-
-  const track = document.createElement("div");
-  track.className = "progress";
-  track.setAttribute("role", "progressbar");
-  const bar = document.createElement("div");
-  bar.className = `progress-bar bg-${variant}`;
-  bar.style.width = `${value > 0 ? Math.max(1.5, (value / max) * 100) : 0}%`;
-  track.append(bar);
-
-  const valueEl = document.createElement("span");
-  valueEl.className = "bar-value";
-  valueEl.textContent = mass(value);
-
-  row.append(labelEl, track, valueEl);
-  container.append(row);
-}
-
 function renderPanel(panel, totals, extraHtml, baselineFactor) {
-  const max = Math.max(totals.co2G, totals.baselineG, 1);
-  panel.querySelector(".hero-value").textContent = totals.trips
-    ? mass(Math.max(totals.savedG, 0))
-    : "–";
+  const saved = mass(Math.max(totals.savedG, 0));
+  panel.querySelector(".hero-value").textContent = totals.trips ? saved : "–";
 
-  const bars = panel.querySelector(".bars");
-  bars.replaceChildren();
-  barRow(bars, "actual", t("dashboards.commute.legend.actual"), totals.co2G, max);
-  barRow(bars, "baseline", t("dashboards.commute.legend.baseline"), totals.baselineG, max);
+  renderSaving(panel.querySelector(".saving"), {
+    emitted: totals.co2G,
+    baseline: totals.baselineG,
+    emittedHtml: t("dashboards.commute.saving.emitted", { mass: mass(totals.co2G) }),
+    baselineHtml: t("dashboards.commute.saving.baseline", { mass: mass(totals.baselineG) }),
+    label: t("dashboards.commute.saving.label", {
+      emitted: mass(totals.co2G),
+      saved,
+      baseline: mass(totals.baselineG),
+    }),
+  });
 
   panel.querySelector(".avg").innerHTML =
     totals.avgGPerKm === null
@@ -118,10 +101,12 @@ function renderModes(byMode) {
     label.className = "mode-label";
     label.textContent = mode.label;
 
+    // The share is in the row as text; the bar only repeats it for the eye
     const track = document.createElement("div");
-    track.className = "progress";
+    track.className = "mode-track";
+    track.setAttribute("aria-hidden", "true");
     const bar = document.createElement("div");
-    bar.className = `progress-bar bg-${mode.isGreen ? "actual" : "baseline"}`;
+    bar.className = `mode-fill bg-${mode.isGreen ? "actual" : "baseline"}`;
     bar.style.width = `${mode.trips > 0 ? Math.max(1.5, (mode.trips / max) * 100) : 0}%`;
     track.append(bar);
 
@@ -161,7 +146,7 @@ function renderRecords(records) {
       : t("dashboards.commute.records.days");
   const streak = document.createElement("div");
   streak.className = "record";
-  streak.innerHTML = `<span class="record-value">${records.longestStreak} ${streakLabel}</span>
+  streak.innerHTML = `<span class="record-value">${records.longestStreak}${NBSP}${streakLabel}</span>
     <span class="record-text fg-2">${t("dashboards.commute.records.streak")}</span>`;
 
   el.append(best, streak);
@@ -190,6 +175,9 @@ function renderTrend(monthly, prevYearAvg) {
     container.append(empty);
     return;
   }
+  if (!container.clientWidth) {
+    return; // not on screen (the reception screen leaves the trend out)
+  }
 
   const xs = monthly.map((m) => m.month);
   const ys = monthly.map((m) => m.avgGPerKm);
@@ -216,19 +204,45 @@ function renderTrend(monthly, prevYearAvg) {
     data.push(xs.map(() => prevYearAvg));
   }
 
-  const size = () => ({ width: container.clientWidth, height: 220 });
+  // Every month's value on its point; the latest one, the month that is still running, stands out
+  const lastKnown = ys.findLastIndex((y) => y !== null);
+  const labels = valueLabels((u) =>
+    ys.flatMap((y, i) =>
+      y === null
+        ? []
+        : [
+            {
+              x: u.valToPos(xs[i], "x", true),
+              y: u.valToPos(y, "y", true),
+              text: formatNumber(y, { maximumFractionDigits: 0 }),
+              strong: i === lastKnown,
+            },
+          ],
+    ),
+  );
+
   trendChart = new uPlot(
     {
-      ...size(),
-      scales: { x: { time: false, range: [0.5, 12.5] } },
+      ...chartSize(container),
+      scales: {
+        x: { time: false, range: [0.5, 12.5] },
+        // Room above the highest point for its label
+        y: {
+          range: (_, min, max) => {
+            const pad = Math.max((max - min) * 0.2, 5);
+            return [Math.max(0, min - pad), max + pad];
+          },
+        },
+      },
+      plugins: [labels],
       legend: { show: false },
       axes: [
         themedAxis({
-          label: t("dashboards.commute.trend.xAxis"),
           splits: () => xs,
           values: (_, ticks) => ticks.map((v) => monthLabel(v, true)),
         }),
         themedAxis({
+          size: 3,
           label: t("dashboards.commute.trend.yAxis"),
           values: (_, ticks) => ticks.map((v) => formatNumber(v)),
         }),
@@ -239,7 +253,7 @@ function renderTrend(monthly, prevYearAvg) {
     container,
   );
   if (!trendObserver) {
-    trendObserver = new ResizeObserver(() => trendChart?.setSize(size()));
+    trendObserver = new ResizeObserver(() => trendChart?.setSize(chartSize(container)));
     trendObserver.observe(container);
   }
 }
@@ -301,7 +315,7 @@ function render(d) {
     const n = factorText(flightsCompare.factor);
     flights.querySelector(".tile-value").textContent =
       flightsCompare.factor >= 1
-        ? `${n} ${n === "1" ? t("dashboards.commute.flights.flightSingular") : t("dashboards.commute.flights.flightPlural")}`
+        ? `${n}${NBSP}${n === "1" ? t("dashboards.commute.flights.flightSingular") : t("dashboards.commute.flights.flightPlural")}`
         : pct(flightsCompare.factor);
     const prefix = flightsCompare.factor >= 1 ? "" : `${t("dashboards.commute.flights.ofFlight")} `;
     flights.querySelector(".tile-text").textContent =

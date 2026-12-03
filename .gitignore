@@ -5,3 +5,5 @@ coverage/
 *.sqlite3
 anreise.sqlite3-shm
 anreise.sqlite3-wal
+# Session secret, created next to the database on first start (src/config/app-config.ts)
+secret_key

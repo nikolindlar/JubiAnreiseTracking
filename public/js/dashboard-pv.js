@@ -1,6 +1,6 @@
 import uPlot from "/static/vendor/uplot/uPlot.esm.js";
 
-import { themeColor, themedAxis } from "./chart-theme.js";
+import { chartSize, rem, themeColor, themedAxis, valueLabels } from "./chart-theme.js";
 import { createTranslator, formatNumber, locale } from "./i18n.js";
 
 const t = createTranslator();
@@ -47,18 +47,19 @@ function clockTime(ts, timeZone) {
     .toLocaleString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
-/** One chart per container: replaced on every render, resized by a single observer. */
+/** One chart per container: replaced on every render, resized by a single observer. Its size comes from the CSS. */
 const charts = new Map();
 
 function mountChart(container, options, data) {
   charts.get(container)?.destroy();
   container.replaceChildren();
-  const size = () => ({ width: container.clientWidth, height: options.height });
-  const chart = new uPlot({ ...options, ...size() }, data, container);
+  const chart = new uPlot({ ...options, ...chartSize(container) }, data, container);
   charts.set(container, chart);
   if (!container.dataset.observed) {
     container.dataset.observed = "1";
-    new ResizeObserver(() => charts.get(container)?.setSize(size())).observe(container);
+    new ResizeObserver(() => charts.get(container)?.setSize(chartSize(container))).observe(
+      container,
+    );
   }
 }
 
@@ -73,7 +74,7 @@ function showEmpty(container, text) {
 
 function flowItem(label, value, highlight = false) {
   const item = document.createElement("li");
-  item.className = "list-group-item d-flex justify-content-between align-items-baseline gap-3";
+  item.className = "kv";
   const name = document.createElement("span");
   name.textContent = label;
   const amount = document.createElement("strong");
@@ -143,7 +144,6 @@ function renderCurve(d) {
   mountChart(
     container,
     {
-      height: 260,
       legend: { show: false },
       cursor: { show: false },
       scales: {
@@ -156,6 +156,7 @@ function renderCurve(d) {
           values: (_, values) => values.map((ts) => clockTime(ts, d.timeZone)),
         }),
         themedAxis({
+          size: 2.5,
           label: t("dashboards.pv.today.yAxis"),
           values: (_, values) => values.map((v) => one(v)),
         }),
@@ -199,6 +200,7 @@ function renderMonths(d) {
   }
   const xs = Array.from({ length: 12 }, (_, i) => i + 1);
   const pvColor = themeColor("--bs-warning-bg");
+  const maxBarWidth = rem(3.5);
   const series = [
     {},
     {
@@ -206,7 +208,7 @@ function renderMonths(d) {
       fill: pvColor,
       stroke: pvColor,
       paths: uPlot.paths.bars({
-        size: [d.monthlyPrev ? 0.35 : 0.6, 56],
+        size: [d.monthlyPrev ? 0.35 : 0.6, maxBarWidth],
         align: d.monthlyPrev ? 1 : 0,
       }),
       points: { show: false },
@@ -219,11 +221,33 @@ function renderMonths(d) {
       label: t("dashboards.pv.months.prevSeries"),
       fill: prevColor,
       stroke: prevColor,
-      paths: uPlot.paths.bars({ size: [0.35, 56], align: -1 }),
+      paths: uPlot.paths.bars({ size: [0.35, maxBarWidth], align: -1 }),
       points: { show: false },
     });
     data.push(d.monthlyPrev);
   }
+  // This year's yield on top of each bar; the current month, still running, stands out.
+  // A bar starts at its month (align 1, next to last year's) or is centred on it (align 0, alone).
+  const lastKnown = d.monthly.findLastIndex((v) => v !== null);
+  const share = d.monthlyPrev ? 0.35 : 0.6;
+  const labels = valueLabels((u) => {
+    const ratio = window.devicePixelRatio || 1;
+    const column = u.valToPos(2, "x", true) - u.valToPos(1, "x", true);
+    const barWidth = Math.min(column * share, maxBarWidth * ratio);
+    const shift = d.monthlyPrev ? barWidth / 2 : 0;
+    return d.monthly.flatMap((value, i) =>
+      value === null || value <= 0
+        ? []
+        : [
+            {
+              x: u.valToPos(xs[i], "x", true) + shift,
+              y: u.valToPos(value, "y", true),
+              text: whole(value),
+              strong: i === lastKnown,
+            },
+          ],
+    );
+  });
   const monthName = (month) =>
     Temporal.PlainDate.from({ year: d.year, month, day: 1 }).toLocaleString(locale, {
       month: "short",
@@ -231,16 +255,17 @@ function renderMonths(d) {
   mountChart(
     container,
     {
-      height: 200,
       legend: { show: false },
       cursor: { show: false },
+      plugins: [labels],
       scales: {
         x: { time: false, range: [0.5, 12.5] },
-        y: { range: (_, __, max) => [0, Math.max(1, max * 1.15)] },
+        y: { range: (_, __, max) => [0, Math.max(1, max * 1.2)] },
       },
       axes: [
         themedAxis({ splits: () => xs, values: (_, ticks) => ticks.map(monthName) }),
         themedAxis({
+          size: 3.5,
           label: t("dashboards.pv.months.yAxis"),
           values: (_, ticks) => ticks.map((v) => whole(v)),
         }),

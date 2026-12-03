@@ -1,6 +1,6 @@
 {#- Base layout. No literal UI text in templates: everything goes through t(). -#}
 <!doctype html>
-<html lang="{{ locale }}" data-bs-theme="{% block theme %}dark{% endblock %}">
+<html lang="{{ locale }}" data-bs-theme="{% block theme %}dark{% endblock %}" class="{% block htmlClass %}{% endblock %}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

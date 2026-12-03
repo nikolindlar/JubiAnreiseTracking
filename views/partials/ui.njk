@@ -35,9 +35,9 @@
     {{ icon(iconName) }}<span class="d-none lg:d-inline">{{ label }}</span></a></li>
 {%- endmacro %}
 
-{#- Card header with an icon, for the admin sections. -#}
-{% macro sectionHeader(iconName, heading) -%}
-  <div class="card-header flex-row align-items-center gap-2">
-    {{ icon(iconName, 'fg-primary') }}<h2 class="h5 mb-0">{{ heading }}</h2>
+{#- Card header for the admin sections (the section links above carry the icons). -#}
+{% macro sectionHeader(heading) -%}
+  <div class="card-header">
+    <h2 class="h5 mb-0">{{ heading }}</h2>
   </div>
 {%- endmacro %}

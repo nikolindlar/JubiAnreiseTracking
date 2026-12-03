@@ -68,21 +68,30 @@ in the repository root tests every push. For each tag `vX.Y.Z` it builds the rel
   recognised rather than counted twice. Only today or yesterday are bookable. Undo tokens
   (`UndoStore`) live only in memory and carry no name; after a restart a booking can no longer be
   undone, but it is never lost. The kiosk page's outbox (`public/js/kiosk.js`) saves a booking to
-  `localStorage` before attempting to send it, for the same reason.
+  `localStorage` before attempting to send it, for the same reason. An entry the server refuses for good
+  (400, 404, 409, 422) is dropped instead of retried, so it cannot hold back the entries queued behind it.
+  The kiosk page reloads itself every 15 minutes for fresh names and notice, but only from the start screen.
 - **Dashboards and rotation** (`src/dashboards/`). `/`, `/dashboard/anreise`, `/dashboard/verpflegung` and
   `/ernaehrung` 301-redirect to the new English paths; `rotation.ts` decides the reception screen's next
   page and countdown, active only with `?reception` (or the legacy `?empfang`) in the URL. The commute
   dashboard (`views/pages/dashboard-commute.njk`, `public/js/dashboard-commute.js`) polls
-  `GET /api/dashboard/commute` and renders Bootstrap cards/progress bars plus a uPlot trend chart; the meals
+  `GET /api/dashboard/commute` and renders Bootstrap cards, the saving bar (`public/js/saving-bar.js`: emitted
+  plus saved is the comparison value, shared with the meals dashboard) and a uPlot trend chart; the meals
   dashboard (`dashboard-meals.js`) polls `GET /api/dashboard/meals`, the PV dashboard (`dashboard-pv.js`)
-  `GET /api/dashboard/pv` (uPlot curve of today and monthly bars).
+  `GET /api/dashboard/pv` (uPlot curve of today and monthly bars). With `?reception` the page gets
+  `class="reception"` on `<html>`, and `app.css` turns it into a screen nobody can scroll: the type scales
+  with the screen, blocks marked `detail` are left out and blocks marked `fill` share the height that is left,
+  so each dashboard fits one screen exactly. Charts take their size from the CSS (`.chart`) and their colors
+  through `themeColor()` in `chart-theme.js`, which resolves Bootstrap's `light-dark()` variables for the canvas.
 - **Bootstrap 6 alpha's utility names differ from 5**: breakpoints are a prefix (`lg:col-6`, not
   `col-lg-6`), theme colors are applied with a separate `.theme-<name>` class (`btn-outline theme-primary`,
   `alert theme-danger`, `badge theme-warning`) rather than a suffixed class, checkboxes are `.check` (not
   `.form-check`/`.form-check-input`, which no longer exist), and there is no
   `.text-*`/`.bg-*`/`.display-*`/`.card-title` from Bootstrap 5 — use `.fg-*`/`.bg-*` (the new layer/theme
   scale) and the `.fs-*` step scale instead. Before using a class, grep `node_modules/bootstrap/dist/css/bootstrap.css`
-  for it; nothing else catches a class that silently doesn't exist.
+  for it; nothing else catches a class that silently doesn't exist. The spacing steps are smaller than in
+  Bootstrap 5 as well: `-3` is 0.5rem, `-5` 1rem, `-7` 1.5rem, up to `-12` (3rem). The `primary` theme is
+  remapped to a neutral in `app.css`; green stays for what was saved, yellow for the PV system.
 - **Admin forms** (`src/admin/`, `views/pages/admin.njk`). One page, sections hidden per-permission (see
   `AdminController`); each row is its own `<form>` targeted by other inputs via the HTML `form="id"`
   attribute, same trick `anreise/app.py`'s templates used, so a table of editable rows needs only one

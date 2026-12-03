@@ -1,10 +1,10 @@
 {
   "rotation": {
-    "prefix": "Weiter zum {{name}} in",
+    "prefix": "Gleich: {{name}} ·",
     "unit": "s"
   },
   "commute": {
-    "name": "Anreise-Dashboard",
+    "name": "Anreise",
     "title": "CO₂ unserer Anreise",
     "today": {
       "heading": "Heute",
@@ -19,9 +19,10 @@
       "greenShare": "Klimafreundlich: <strong>{{share}}</strong> aller Anreisen",
       "sinceYesterday": "Stand: bis gestern"
     },
-    "legend": {
-      "actual": "tatsächlich ausgestoßen",
-      "baseline": "wenn alle allein mit dem Auto (Verbrenner) gekommen wären"
+    "saving": {
+      "emitted": "<strong>{{mass}}</strong> ausgestoßen",
+      "baseline": "<strong>{{mass}}</strong>, wenn alle allein mit dem Auto (Verbrenner) gekommen wären",
+      "label": "{{emitted}} CO₂ ausgestoßen, {{saved}} eingespart gegenüber {{baseline}}, wenn alle allein mit dem Auto (Verbrenner) gekommen wären."
     },
     "avgPerKm": "<strong>Ø {{value}} g CO₂/km</strong>",
     "avgCar": "mit dem Auto: {{value}} g/km",
@@ -50,7 +51,7 @@
       "headingPrefix": "Rekorde",
       "none": "Noch keine Rekorde – gezählt werden Tage mit mindestens {{minTrips}} Anreisen.",
       "bestDay": "klimafreundlich am besten Tag ({{day}})",
-      "streak": "in Folge mit mindestens 50 % klimafreundlich",
+      "streak": "in Folge mit mindestens 50 % klimafreundlich",
       "day": "Tag",
       "days": "Tage"
     },
@@ -59,7 +60,6 @@
       "prevYear": "Vorjahr {{year}}: Ø {{value}} g CO₂/km",
       "prevYearUnavailable": "Vorjahresvergleich ab {{year}} möglich",
       "noData": "Noch keine Daten",
-      "xAxis": "Monat",
       "yAxis": "g CO₂/km",
       "series": "Ø g CO₂/km",
       "prevSeries": "Vorjahr"
@@ -69,38 +69,36 @@
       "shareAsFar": "so weit wie <strong>{{percent}} der Strecke {{label}}</strong>"
     },
     "units": {
-      "km": "{{value}} km",
-      "kg": "{{value}} kg",
-      "t": "{{value}} t",
-      "percent": "{{value}} %"
+      "km": "{{value}} km",
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
     },
     "footnotePrefix": "Emissionsfaktoren: Umweltbundesamt (TREMOD 2024) bzw. daraus abgeleitet. Flüge: einfache Strecke ab München, Näherung über Entfernung × 290 g/km (Inland) bzw. 210 g/km (Ausland). Entfernungen: Luftlinie. Rekorde zählen nur Tage mit mindestens",
     "footnoteSuffix": "Anreisen."
   },
   "meals": {
-    "name": "Verpflegungs-Dashboard",
+    "name": "Verpflegung",
     "title": "CO₂ unserer Verpflegung",
     "main": {
-      "headingSuffix": "bis heute · 100 % vegetarisch",
-      "mealsLabel": "Mahlzeiten",
+      "headingSuffix": "bis heute · 100 % vegetarisch",
+      "savedPrefix": "rund",
+      "savedLabel": "CO₂ weniger als mit Fleisch",
+      "mealCount": "<strong>{{count}}</strong> Mahlzeiten",
       "noGuestsToday": "heute keine Gäste",
       "estimatedToday": "heute rund <strong>{{guests}} Gäste</strong> (geschätzt)",
       "todayPrefix": "heute",
-      "todayItem": "<strong>{{count}}</strong> {{meal}}",
-      "saved": "rund <strong>{{mass}} CO₂ weniger</strong> als mit Fleisch"
+      "todayItem": "<strong>{{count}}</strong> {{meal}}"
     },
-    "bars": {
-      "veg": "Vegetarisch",
-      "mixed": "Mit Fleisch"
-    },
-    "legend": {
-      "actual": "unsere vegetarische Verpflegung",
-      "baseline": "gleiche Menge Mischkost mit Fleisch"
+    "saving": {
+      "emitted": "<strong>{{mass}}</strong> mit unserer vegetarischen Verpflegung",
+      "baseline": "<strong>{{mass}}</strong> bei gleicher Menge Mischkost mit Fleisch",
+      "label": "{{emitted}} CO₂ mit unserer vegetarischen Verpflegung, {{saved}} weniger als die {{baseline}}, die gleich viel Mischkost mit Fleisch verursacht hätte."
     },
     "flights": {
       "heading": "Eingespartes CO₂ entspricht",
-      "flightSingular": "{{count}} Flug",
-      "flightPlural": "{{count}} Flüge",
+      "flightSingular": "{{count}} Flug",
+      "flightPlural": "{{count}} Flüge",
       "ofFlight": "eines Flugs",
       "perPerson": "<strong>{{label}}</strong> (einfache Strecke, pro Person)",
       "none": "Noch keine Verpflegungstage"
@@ -122,13 +120,13 @@
       "flights": "Flüge: einfache Strecke ab München, Näherung über Entfernung × 290 g/km (Inland) bzw. 210 g/km (Ausland)."
     },
     "units": {
-      "kg": "{{value}} kg",
-      "t": "{{value}} t",
-      "percent": "{{value}} %"
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
     }
   },
   "pv": {
-    "name": "PV-Dashboard",
+    "name": "Sonnenstrom",
     "title": "Sonnenstrom von unserem Dach",
     "demoBadge": "Demo-Daten",
     "off": {
@@ -156,8 +154,8 @@
     },
     "year": {
       "generatedPrefix": "Erzeugt",
-      "evRange": "reicht für <strong>{{km}} km</strong> mit dem E-Auto",
-      "specificYield": "{{value}} kWh/kWp",
+      "evRange": "reicht für <strong>{{km}} km</strong> mit dem E-Auto",
+      "specificYield": "{{value}} kWh/kWp",
       "co2Prefix": "Vermiedenes CO₂",
       "flightsMany": "so viel wie <strong>{{count}} Flüge {{label}}</strong>",
       "flightsOne": "so viel wie <strong>1 Flug {{label}}</strong>",
@@ -177,12 +175,12 @@
     },
     "footnote": "Daten: Fronius-Wechselrichter und Smart Meter, Abfrage jede Minute. Vermiedenes CO₂ = erzeugter Solarstrom × {{co2}} g CO₂/kWh (Umweltbundesamt, deutscher Strommix 2025, erste Schätzung). E-Auto: Annahme {{ev}} kWh/100 km. Flüge: einfache Strecke ab München (Näherung).",
     "units": {
-      "kw": "{{value}} kW",
-      "kwh": "{{value}} kWh",
-      "mwh": "{{value}} MWh",
-      "kg": "{{value}} kg",
-      "t": "{{value}} t",
-      "percent": "{{value}} %"
+      "kw": "{{value}} kW",
+      "kwh": "{{value}} kWh",
+      "mwh": "{{value}} MWh",
+      "kg": "{{value}} kg",
+      "t": "{{value}} t",
+      "percent": "{{value}} %"
     }
   }
 }

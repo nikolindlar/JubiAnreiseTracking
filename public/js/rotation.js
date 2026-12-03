@@ -11,7 +11,7 @@ if (data && left && bar) {
   const tick = () => {
     const remainingMs = Math.max(0, end - Date.now());
     left.textContent = String(Math.ceil(remainingMs / 1000));
-    bar.style.width = `${100 - (remainingMs / totalMs) * 100}%`;
+    bar.style.transform = `scaleX(${1 - remainingMs / totalMs})`;
     if (remainingMs <= 0) {
       location.href = data.nextUrl;
     }

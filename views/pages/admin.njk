@@ -23,8 +23,8 @@
   </li>
 {% endcall %}
 
-<main class="container-fluid pb-5 px-3 md:px-4">
-  <nav class="section-nav sticky-top py-2 mb-3 border-bottom">
+<main class="container-fluid pb-9 px-5 md:px-7">
+  <nav class="section-nav sticky-top py-3 mb-5 border-bottom">
     <div class="nav nav-pills flex-nowrap overflow-auto">
       {% if permissions.notice %}<a class="nav-link text-nowrap d-flex align-items-center gap-2" href="#hinweis">{{ ui.icon('megaphone') }}{{ t('admin.notice.heading') }}</a>{% endif %}
       {% if permissions.employees %}<a class="nav-link text-nowrap d-flex align-items-center gap-2" href="#mitarbeitende">{{ ui.icon('people') }}{{ t('admin.employees.heading') }}</a>{% endif %}
@@ -36,10 +36,10 @@
     </div>
   </nav>
 
-  <div class="d-flex flex-column gap-4">
+  <div class="d-flex flex-column gap-7">
   {% if permissions.notice %}
   <section class="card" id="hinweis">
-    {{ ui.sectionHeader('megaphone', t('admin.notice.heading')) }}
+    {{ ui.sectionHeader(t('admin.notice.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.notice.hint', { max: noticeMax }) }}</p>
       <form method="post" action="/admin/notice" class="d-flex flex-column gap-3 form-narrow">
@@ -56,7 +56,7 @@
           {% elif settings.kioskNotice %}<span class="badge theme-danger">{{ t('admin.notice.statusExpired') }}</span>
           {% else %}<span class="badge theme-secondary">{{ t('admin.notice.statusNone') }}</span>{% endif %}</p>
         <div class="d-flex flex-wrap gap-2">
-          <button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" name="action" value="save" type="submit">{{ ui.icon('floppy') }}{{ t('admin.notice.save') }}</button>
+          <button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" name="action" value="save" type="submit">{{ t('admin.notice.save') }}</button>
           <button class="btn-outline theme-danger d-inline-flex align-items-center gap-2" name="action" value="delete" type="submit">{{ ui.icon('trash3') }}{{ t('admin.notice.delete') }}</button>
         </div>
       </form>
@@ -66,7 +66,7 @@
 
   {% if permissions.employees %}
   <section class="card" id="mitarbeitende">
-    {{ ui.sectionHeader('people', t('admin.employees.heading')) }}
+    {{ ui.sectionHeader(t('admin.employees.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.employees.hint') }}</p>
       <div class="table-responsive">
@@ -85,7 +85,7 @@
                 <form id="{{ f }}" method="post" action="/admin/employees/{{ e.id }}">
                   <input type="hidden" name="_csrf" value="{{ csrf }}">
                 </form>
-                <input form="{{ f }}" class="form-control" name="name" value="{{ e.name }}" required aria-label="{{ t('admin.employees.nameHeader') }}">
+                <input form="{{ f }}" class="form-control input-label" name="name" value="{{ e.name }}" required aria-label="{{ t('admin.employees.nameHeader') }}">
               </td>
               <td>
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -101,7 +101,7 @@
               <td>{{ toggle(f, 'active', e.active, t('admin.employees.activeHeader')) }}</td>
               <td class="text-nowrap text-end">
                 <button form="{{ f }}" class="btn-outline theme-primary btn-sm" name="action" value="save" type="submit" title="{{ t('admin.employees.save') }}">
-                  {{ ui.icon('floppy') }}<span class="d-none xl:d-inline ms-1">{{ t('admin.employees.save') }}</span></button>
+                  {{ t('admin.employees.save') }}</button>
                 <button form="{{ f }}" class="btn-outline theme-danger btn-sm" name="action" value="delete" type="submit" title="{{ t('admin.employees.delete') }}"
                         data-confirm="{{ t('admin.employees.confirmDelete', { name: e.name }) }}">
                   {{ ui.icon('trash3') }}<span class="d-none xl:d-inline ms-1">{{ t('admin.employees.delete') }}</span></button>
@@ -145,13 +145,13 @@
 
   {% if permissions.modes %}
   <section class="card" id="verkehrsmittel">
-    {{ ui.sectionHeader('bus-front', t('admin.modes.heading')) }}
+    {{ ui.sectionHeader(t('admin.modes.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.modes.hint') }}</p>
       <p class="fg-2 small">{{ t('admin.modes.iconHint') }}
         <a href="https://icons.getbootstrap.com/" target="_blank" rel="noopener noreferrer">{{ t('admin.modes.iconLink') }} {{ ui.icon('box-arrow-up-right') }}</a></p>
       <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover table-pinned-end align-middle">
           <thead><tr>
             <th>{{ t('admin.modes.iconHeader') }}</th>
             <th>{{ t('admin.modes.labelHeader') }}</th>
@@ -176,16 +176,16 @@
                   <input form="{{ f }}" class="form-control" name="icon" value="{{ m.icon }}" size="12" aria-label="{{ t('admin.modes.iconHeader') }}">
                 </div>
               </td>
-              <td><input form="{{ f }}" class="form-control" name="label" value="{{ m.label }}" required aria-label="{{ t('admin.modes.labelHeader') }}"></td>
+              <td><input form="{{ f }}" class="form-control input-label" name="label" value="{{ m.label }}" required aria-label="{{ t('admin.modes.labelHeader') }}"></td>
               <td><input form="{{ f }}" class="form-control input-narrow" name="factorG" aria-label="{{ t('admin.modes.factorHeader') }}"
                          value="{{ fmtNumber(m.factorG, { useGrouping: false }) }}" inputmode="decimal" size="5"></td>
-              <td><input form="{{ f }}" class="form-control" name="source" value="{{ m.source }}" size="20" aria-label="{{ t('admin.modes.sourceHeader') }}"></td>
+              <td><input form="{{ f }}" class="form-control input-source" name="source" value="{{ m.source }}" size="20" aria-label="{{ t('admin.modes.sourceHeader') }}"></td>
               <td>{{ toggle(f, 'active', m.active, t('admin.modes.activeHeader')) }}</td>
               <td><input form="{{ f }}" class="check" type="checkbox" name="isBaseline" value="1" aria-label="{{ t('admin.modes.baselineHeader') }}" {{ 'checked' if m.isBaseline }}></td>
               <td><input form="{{ f }}" class="check" type="checkbox" name="isGreen" value="1" aria-label="{{ t('admin.modes.greenHeader') }}" {{ 'checked' if m.isGreen }}></td>
               <td><input form="{{ f }}" class="check" type="checkbox" name="isHuman" value="1" aria-label="{{ t('admin.modes.humanHeader') }}" {{ 'checked' if m.isHuman }}></td>
               <td class="text-end"><button form="{{ f }}" class="btn-outline theme-primary btn-sm" type="submit" title="{{ t('admin.modes.save') }}">
-                {{ ui.icon('floppy') }}<span class="d-none xl:d-inline ms-1">{{ t('admin.modes.save') }}</span></button></td>
+                {{ t('admin.modes.save') }}</button></td>
             </tr>
           {% endfor %}
           </tbody>
@@ -197,7 +197,7 @@
 
   {% if permissions.mealPlan %}
   <section class="card" id="essensplan">
-    {{ ui.sectionHeader('egg-fried', t('admin.mealPlan.heading')) }}
+    {{ ui.sectionHeader(t('admin.mealPlan.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.mealPlan.hint') }}</p>
       <form method="post" action="/admin/meal-plans" enctype="multipart/form-data" class="d-flex flex-wrap align-items-end gap-2 mb-3">
@@ -253,7 +253,7 @@
 
   {% if permissions.settings %}
   <section class="card" id="einstellungen">
-    {{ ui.sectionHeader('sliders', t('admin.settings.heading')) }}
+    {{ ui.sectionHeader(t('admin.settings.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.settings.hint') }}</p>
       <form method="post" action="/admin/settings" class="d-flex flex-column gap-4 form-medium">
@@ -332,7 +332,7 @@
           <p class="form-text mb-0">{{ t('admin.settings.privacyHint') }}</p>
         </div>
 
-        <div><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ ui.icon('floppy') }}{{ t('admin.settings.save') }}</button></div>
+        <div><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ t('admin.settings.save') }}</button></div>
       </form>
     </div>
   </section>
@@ -340,7 +340,7 @@
 
   {% if permissions.pv %}
   <section class="card" id="pv">
-    {{ ui.sectionHeader('sun', t('admin.pv.heading')) }}
+    {{ ui.sectionHeader(t('admin.pv.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.pv.hint') }}</p>
       <form method="post" action="/admin/pv" class="d-flex flex-column gap-3 form-narrow">
@@ -375,7 +375,7 @@
           </div>
           <p class="form-text mt-2 mb-0">{{ t('admin.pv.co2Hint') }}</p>
         </div>
-        <div><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ ui.icon('floppy') }}{{ t('admin.pv.save') }}</button></div>
+        <div><button class="btn-solid theme-primary d-inline-flex align-items-center gap-2" type="submit">{{ t('admin.pv.save') }}</button></div>
       </form>
     </div>
   </section>
@@ -383,7 +383,7 @@
 
   {% if permissions.users %}
   <section class="card" id="users">
-    {{ ui.sectionHeader('person-gear', t('admin.users.heading')) }}
+    {{ ui.sectionHeader(t('admin.users.heading')) }}
     <div class="card-body">
       <p class="fg-2">{{ t('admin.users.hint') }}</p>
       <div class="table-responsive">
@@ -416,7 +416,7 @@
               <td class="border-0 pb-1">{{ toggle(f, 'active', u.active, t('admin.users.activeHeader')) }}</td>
               <td class="border-0 pb-1 text-nowrap">{{ u.lastLoginAt or t('admin.users.neverLoggedIn') }}</td>
               <td class="border-0 pb-1 text-end"><button form="{{ f }}" class="btn-outline theme-primary btn-sm" type="submit" title="{{ t('admin.users.save') }}">
-                {{ ui.icon('floppy') }}<span class="d-none xl:d-inline ms-1">{{ t('admin.users.save') }}</span></button></td>
+                {{ t('admin.users.save') }}</button></td>
             </tr>
             <tr>
               <td colspan="5" class="pt-0">

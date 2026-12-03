@@ -1,4 +1,5 @@
 import { createTranslator, formatNumber, locale } from "./i18n.js";
+import { renderSaving } from "./saving-bar.js";
 
 const t = createTranslator();
 
@@ -31,30 +32,6 @@ function setAll(selector, text) {
   for (const el of document.querySelectorAll(selector)) {
     el.textContent = text;
   }
-}
-
-function barRow(container, variant, label, value, max) {
-  const row = document.createElement("div");
-  row.className = "bar-row";
-
-  const labelEl = document.createElement("span");
-  labelEl.className = "bar-label fg-2";
-  labelEl.textContent = label;
-
-  const track = document.createElement("div");
-  track.className = "progress";
-  track.setAttribute("role", "progressbar");
-  const bar = document.createElement("div");
-  bar.className = `progress-bar bg-${variant}`;
-  bar.style.width = `${value > 0 ? Math.max(1.5, (value / max) * 100) : 0}%`;
-  track.append(bar);
-
-  const valueEl = document.createElement("span");
-  valueEl.className = "bar-value";
-  valueEl.textContent = mass(value);
-
-  row.append(labelEl, track, valueEl);
-  container.append(row);
 }
 
 function todayHtml(today) {
@@ -144,15 +121,23 @@ function render(d) {
   );
   setAll(".year", String(d.year));
 
-  document.getElementById("n-count").textContent = whole(d.mealCountToDate);
+  const saved = mass(Math.max(d.savedKg, 0));
+  document.getElementById("n-saved").textContent = d.savedKg > 0 ? saved : "–";
+  renderSaving(document.getElementById("n-saving"), {
+    emitted: d.vegKg,
+    baseline: d.mixedKg,
+    emittedHtml: t("dashboards.meals.saving.emitted", { mass: mass(d.vegKg) }),
+    baselineHtml: t("dashboards.meals.saving.baseline", { mass: mass(d.mixedKg) }),
+    label: t("dashboards.meals.saving.label", {
+      emitted: mass(d.vegKg),
+      saved,
+      baseline: mass(d.mixedKg),
+    }),
+  });
+  document.getElementById("n-count").innerHTML = t("dashboards.meals.main.mealCount", {
+    count: whole(d.mealCountToDate),
+  });
   document.getElementById("n-today").innerHTML = todayHtml(d.today);
-  const bars = document.getElementById("n-bars");
-  bars.replaceChildren();
-  const max = Math.max(d.vegKg, d.mixedKg, 1);
-  barRow(bars, "actual", t("dashboards.meals.bars.veg"), d.vegKg, max);
-  barRow(bars, "baseline", t("dashboards.meals.bars.mixed"), d.mixedKg, max);
-  document.getElementById("n-saved").innerHTML =
-    d.savedKg > 0 ? t("dashboards.meals.main.saved", { mass: mass(d.savedKg) }) : "";
 
   renderFlights(d.compare);
 

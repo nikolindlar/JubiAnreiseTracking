@@ -7,8 +7,8 @@
   "pending": "Wird übertragen …",
   "pendingCount": "{{count}} noch zu übertragen",
   "undo": "Rückgängig",
-  "undoIn": "Rückgängig ({{seconds}} s)",
-  "undone": "Rückgängig gemacht.",
+  "undoIn": "Rückgängig ({{seconds}} s)",
+  "undone": "Rückgängig gemacht",
   "close": "Schließen",
   "error": "Das hat nicht geklappt. Bitte erneut versuchen.",
   "offline": "Kein Netzwerk – wird gespeichert und automatisch nachgereicht."

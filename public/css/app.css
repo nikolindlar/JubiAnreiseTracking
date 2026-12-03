@@ -1,18 +1,56 @@
 /* Additions to Bootstrap. No inline styles in templates: the CSP only allows this file and Bootstrap. */
 
+/* Colors. The chrome stays neutral: Bootstrap's "primary" (a default blue that means nothing here) is
+   mapped to the text color, so buttons and selections are light on dark. Green is kept for what was
+   saved or is climate-friendly, yellow for the sun. */
+:root {
+  --bs-primary-base: light-dark(var(--bs-gray-900), var(--bs-gray-100));
+  --bs-primary-fg: var(--bs-fg-body);
+  --bs-primary-fg-emphasis: light-dark(var(--bs-black), var(--bs-white));
+  --bs-primary-bg: light-dark(var(--bs-gray-900), var(--bs-gray-100));
+  --bs-primary-bg-subtle: var(--bs-bg-3);
+  --bs-primary-bg-muted: var(--bs-bg-4);
+  --bs-primary-border: var(--bs-border-emphasized);
+  --bs-primary-focus-ring: color-mix(in oklch, var(--bs-fg-2) 60%, var(--bs-bg-body));
+  --bs-primary-contrast: light-dark(var(--bs-white), var(--bs-gray-975));
+  /* Checked boxes and switches keep a color: a white tick needs one behind it */
+  --bs-control-checked-bg: var(--bs-success-base);
+  --bs-control-active-bg: var(--bs-success-base);
+}
+
 body {
   min-height: 100vh;
   background-color: var(--bs-bg-body);
 }
 
-.chart {
-  width: 100%;
-  min-height: 240px;
+/* Layout classes below set display, which would otherwise show an element that is [hidden] */
+[hidden] {
+  display: none !important;
 }
 
-/* uPlot's legend sits on the dark card background */
-.chart .u-legend {
-  color: var(--bs-fg-2);
+/* Cards sit one step above the page instead of being outlined boxes on the same surface */
+.card {
+  --bs-card-bg: var(--bs-bg-1);
+  --bs-card-border-color: var(--bs-border-subtle);
+  --bs-card-cap-bg: transparent;
+  --bs-card-body-gap: 0.75rem;
+}
+
+/* The current page is a surface step, not a filled pill */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--bs-bg-3);
+  --bs-nav-pills-link-active-color: var(--bs-fg-body);
+}
+
+/* uPlot charts take their size from here (public/js/chart-theme.js reads it) */
+.chart {
+  width: 100%;
+  min-width: 0;
+  height: 12.5rem;
+}
+
+.chart-main {
+  height: 17.5rem;
 }
 
 /* Mode icons: one or more Bootstrap Icons glyphs side by side (e.g. bus + train) */
@@ -20,7 +58,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.15em;
+  gap: 0.125em;
   line-height: 1;
 }
 
@@ -73,8 +111,17 @@ section[id] {
   width: 7rem;
 }
 
+/* Admin tables: text fields keep a readable width, the table scrolls sideways instead of cutting them off */
 .input-icon {
-  width: 11rem;
+  width: 14rem;
+}
+
+.input-label {
+  min-width: 13rem;
+}
+
+.input-source {
+  min-width: 18rem;
 }
 
 /* Kiosk (tablet at the entrance): large touch targets, readable from arm's length. */
@@ -84,8 +131,11 @@ section[id] {
 
 .kiosk-tile {
   min-height: 5.5rem;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   font-weight: 600;
+  /* Long names and modes ("Fahrgemeinschaft E-Auto") wrap instead of running to the tile's edge */
+  white-space: normal;
+  text-wrap: balance;
 }
 
 .kiosk-mode {
@@ -94,6 +144,7 @@ section[id] {
 
 .kiosk-mode .mode-icon {
   font-size: 2.5rem;
+  color: var(--bs-fg-2);
 }
 
 .kiosk-confirm {
@@ -104,97 +155,155 @@ section[id] {
   font-size: 4rem;
 }
 
+/* Wide enough for "Rückgängig (20 s)", so the buttons stay put when the countdown loses a digit */
+#undo-button {
+  min-width: 13.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .undo-track {
-  height: 6px;
+  height: 0.25rem;
 }
 
 .undo-bar {
-  transition: width 1s linear;
+  width: 100%;
+  transform-origin: left;
+  transition: transform 1s linear;
 }
 
-/* Dashboards (reception screen): comparison bars, mode shares, trend chart, rotation timer. */
+/* Dashboards: a column of blocks with one gap between them. */
 main.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
   max-width: 1800px;
+  padding: 1rem 1rem 2rem;
+}
+
+@media (width >= 768px) {
+  main.dashboard {
+    padding-inline: 1.5rem;
+  }
+}
+
+.dash-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .tile-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--bs-radius-5, 0.5rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.5rem;
   background-color: var(--bs-bg-2);
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   flex-shrink: 0;
 }
 
-.bar-row {
-  display: grid;
-  grid-template-columns: 9.5em 1fr 5.5em;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+/* Figures: one weight, and digits of equal width so a value that updates does not move its neighbours */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
 }
 
-.bar-row .progress {
-  height: 28px;
-}
-
-.bar-row .bar-value {
-  font-weight: 700;
-  text-align: right;
+.hero-value {
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.mode-row {
-  display: grid;
-  grid-template-columns: 2.6em minmax(7em, 13em) 1fr 3.5em;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
+.hero-second .hero-value {
+  font-size: 2rem;
 }
 
-.mode-row .mode-icon {
-  font-size: 1.2rem;
+.tile-value {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* The saving, drawn (public/js/saving-bar.js): emitted (neutral) plus saved (green) is the comparison value */
+.saving-bar {
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: 0.375rem;
+  background-color: var(--bs-bg-3);
+}
+
+.saving-seg {
+  flex: 0 1 0;
+  min-width: 0.25rem;
+}
+
+.saving-emitted {
+  background-color: var(--bs-gray-500);
+}
+
+.saving-saved {
+  background-color: var(--bs-success-bg);
+}
+
+.saving-captions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
   color: var(--bs-fg-2);
 }
 
-.mode-row .progress {
-  height: 16px;
-}
-
-.mode-row .mode-label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mode-row .mode-value {
-  text-align: right;
+.saving-captions strong {
   font-weight: 600;
+  color: var(--bs-fg-body);
   font-variant-numeric: tabular-nums;
 }
 
-.record {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 8px;
+.saving-total {
+  margin-left: auto;
+  text-align: right;
 }
 
-.record-value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  white-space: nowrap;
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.875rem;
+  color: var(--bs-fg-2);
 }
 
 .legend-swatch {
   display: inline-block;
-  width: 0.9em;
-  height: 0.9em;
+  width: 0.75em;
+  height: 0.75em;
   border-radius: 2px;
-  vertical-align: middle;
 }
 
 .bg-actual {
@@ -205,18 +314,235 @@ main.dashboard {
   background-color: var(--bs-gray-500);
 }
 
-.rotate-track {
-  width: 80px;
-  height: 4px;
-  background: var(--bs-bg-3);
-  border-radius: 2px;
+/* Shares per mode: one grid for the whole list, so icons, labels, bars and values each share a column */
+.mode-list {
+  display: grid;
+  grid-template-columns: auto minmax(6rem, max-content) minmax(4rem, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.mode-row .mode-icon {
+  font-size: 1.25rem;
+  color: var(--bs-fg-2);
+}
+
+.mode-row .mode-label {
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mode-track {
+  height: 1rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background-color: var(--bs-bg-3);
+}
+
+.mode-fill {
+  height: 100%;
+  border-radius: 0.25rem;
+}
+
+.mode-row .mode-value {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small cards next to the main ones */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+}
+
+@media (width < 576px) {
+  .tile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tile-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tile-stack .card {
+  flex: 1 1 auto;
+}
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.record {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.record-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Label and value pairs (PV: what the house draws right now) */
+.kv {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--bs-border-subtle);
+}
+
+.kv strong {
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.footnote {
+  max-width: 80rem;
+}
+
+/* Reception screen: countdown to the next dashboard */
+.rotation {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--bs-fg-2);
+  white-space: nowrap;
+}
+
+#rotate-left {
+  display: inline-block;
+  min-width: 1.25em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rotate-track {
+  width: 5rem;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--bs-bg-3);
 }
 
 .rotate-bar {
+  width: 100%;
   height: 100%;
-  width: 0;
-  background: var(--bs-primary-bg);
+  background: var(--bs-fg-2);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Reception screen (?reception): a display nobody can scroll, read from across the room. The type
+   scales with the screen, each page fits it exactly, and blocks marked "detail" are left out. The
+   blocks marked "fill" share the height that is left. */
+html.reception {
+  font-size: min(1.85vh, 1.04vw);
+}
+
+.reception body {
+  overflow: hidden;
+}
+
+.reception main.dashboard {
+  height: 100vh;
+  max-width: none;
+  padding: 1.5rem 2rem;
+  gap: 1.25rem;
+}
+
+.reception .detail {
+  display: none;
+}
+
+.reception .fill {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.reception .hero-value {
+  font-size: 5rem;
+}
+
+.reception .hero-second .hero-value {
+  font-size: 3rem;
+}
+
+.reception .tile-value {
+  font-size: 2.75rem;
+}
+
+.reception .saving-bar {
+  height: 2rem;
+}
+
+/* The stretched blocks spread their content over the height they get */
+.reception .fill .mode-list {
+  flex: 1 1 0;
+  grid-auto-rows: 1fr;
+}
+
+.reception .fill .tile-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.reception .fill .chart-main {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.reception .fill .tile-grid .card-body,
+.reception .fill .tile-stack .card-body {
+  justify-content: center;
+}
+
+.reception #pv-now .card-body {
+  justify-content: space-between;
+}
+
+/* The meals page has a single statement: it gets the room, centered below the card's heading */
+.reception #n-main .card-body {
+  gap: 1.5rem;
+}
+
+.reception #n-main .hero {
+  margin-top: auto;
+}
+
+.reception #n-main .facts {
+  margin-bottom: auto;
+}
+
+.reception #n-main .hero-value {
+  font-size: 8rem;
+}
+
+.reception #n-main .saving-bar {
+  height: 3rem;
+}
+
+.reception #n-main .facts {
+  font-size: 1.25rem;
 }
 
 /* Meal plan preview and correction: day tables scroll inside the page so the sticky header stays visible. */
@@ -240,4 +566,15 @@ main.dashboard {
 
 .bg-load {
   background-color: var(--bs-gray-500);
+}
+
+/* Tables inside a card take the card's surface instead of the page's */
+.card .table {
+  --bs-table-bg: var(--bs-bg-1);
+}
+
+/* Wide admin tables: the save button stays in view while the other columns scroll sideways */
+.table-pinned-end :is(td, th):last-child {
+  position: sticky;
+  right: 0;
 }

@@ -4,18 +4,18 @@
 {% block title %}{{ t('auth.login.title') }} · {{ t('common.appName') }}{% endblock %}
 
 {% block body %}
-<main class="container narrow-page py-5">
-  <div class="text-center mb-4">
-    <span class="page-icon fg-success mb-3">{{ ui.icon('leaf') }}</span>
+<main class="container narrow-page py-12">
+  <div class="text-center mb-7">
+    <span class="page-icon fg-success mb-5">{{ ui.icon('leaf') }}</span>
     <p class="fg-2 mb-1">{{ t('common.appName') }}</p>
     <h1 class="h3 mb-0">{{ t('auth.login.title') }}</h1>
   </div>
   <div class="card">
-    <div class="card-body p-4">
+    <div class="card-body p-7 gap-5">
       {% if invalidCredentials %}
         <div class="alert theme-danger d-flex align-items-center gap-2" role="alert">{{ ui.icon('exclamation-triangle') }}{{ t('auth.login.invalidCredentials') }}</div>
       {% endif %}
-      <form method="post" action="/login" class="d-flex flex-column gap-3">
+      <form method="post" action="/login" class="d-flex flex-column gap-5">
         <input type="hidden" name="_csrf" value="{{ csrf }}">
         <input type="hidden" name="next" value="{{ next }}">
         <div>

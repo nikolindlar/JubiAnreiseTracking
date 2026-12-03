@@ -99,7 +99,7 @@ describe("dashboards: pages and redirects", () => {
     expect(reception.body).toContain("rotate-left");
     expect(reception.body).toContain("45");
     // next in rotation is meals (pv has no source configured)
-    expect(reception.body).toContain("Verpflegungs-Dashboard");
+    expect(reception.body).toContain("Gleich: Verpflegung");
     expect(reception.body).toContain("/dashboard/meals?reception=1");
   });
 
@@ -112,7 +112,7 @@ describe("dashboards: pages and redirects", () => {
   it("includes the PV dashboard in the rotation once a PV source is configured", async () => {
     t.app.get(SettingsService).set({ screenRotationSeconds: 30, pvSource: "fronius" });
     const res = await t.inject({ method: "GET", url: "/dashboard/meals?reception=1" });
-    expect(res.body).toContain("PV-Dashboard");
+    expect(res.body).toContain("Gleich: Sonnenstrom");
     expect(res.body).toContain("/dashboard/pv?reception=1");
   });
 });
